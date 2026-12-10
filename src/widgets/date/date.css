@@ -22,7 +22,7 @@
 }
 
 .date__day {
-  font-size: min(72cqh, 34cqw);
+  font-size: calc(var(--dg-font-scale, 1) * min(72cqh, 34cqw));
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -34,7 +34,7 @@
   flex-direction: column;
   gap: 0.2em;
   min-width: 0;
-  font-size: min(14cqh, 5.6cqw);
+  font-size: calc(var(--dg-font-scale, 1) * min(14cqh, 5.6cqw));
   white-space: nowrap;
 }
 
@@ -58,13 +58,13 @@
 }
 
 .date--weekday .date__primary {
-  font-size: min(40cqh, 14cqw);
+  font-size: calc(var(--dg-font-scale, 1) * min(40cqh, 14cqw));
   font-weight: 600;
   white-space: nowrap;
 }
 
 .date--weekday .date__secondary {
-  font-size: min(17cqh, 6.5cqw);
+  font-size: calc(var(--dg-font-scale, 1) * min(17cqh, 6.5cqw));
 }
 
 /* ---------- Data completa ---------- */
@@ -75,7 +75,7 @@
 }
 
 .date--full .date__primary {
-  font-size: min(26cqh, 5.8cqw);
+  font-size: calc(var(--dg-font-scale, 1) * min(26cqh, 5.8cqw));
   font-weight: 500;
   text-wrap: balance;
 }
@@ -89,7 +89,10 @@
   padding: 5cqh 5cqw;
   font-family: var(--dg-font);
   /* Altura de cada linha e largura de cada coluna definem o corpo do texto. */
-  font-size: min(calc(100cqh / var(--rows) * 0.42), calc(100cqw / var(--cols) * 0.4));
+  font-size: calc(
+    var(--dg-font-scale, 1) *
+      min(calc(100cqh / var(--rows) * 0.42), calc(100cqw / var(--cols) * 0.4))
+  );
 }
 
 .date-cal__header {
@@ -160,7 +163,8 @@
 
 .date-cal__day.is-today {
   background: var(--dg-accent);
-  color: #0d1220;
+  color: var(--dg-on-accent);
+  text-shadow: none;
   font-weight: 700;
   opacity: 1;
 }

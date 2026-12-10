@@ -31,6 +31,13 @@ export function Sidebar({ snapshot, view, onNavigate }: SidebarProps) {
       </button>
       <button
         className="side__item"
+        aria-current={view.kind === 'themes' ? 'page' : undefined}
+        onClick={() => onNavigate({ kind: 'themes' })}
+      >
+        Temas
+      </button>
+      <button
+        className="side__item"
         aria-current={view.kind === 'general' ? 'page' : undefined}
         onClick={() => onNavigate({ kind: 'general' })}
       >

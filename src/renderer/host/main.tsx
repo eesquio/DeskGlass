@@ -50,7 +50,7 @@ function closeCard(id: string, entry: OpenCard): void {
 
 function reconcile(): void {
   if (!snapshot) return;
-  const { cards, editMode, settings } = snapshot;
+  const { cards, themes, editMode, settings } = snapshot;
   const ids = new Set(cards.map((c) => c.id));
 
   for (const [id, entry] of open) {
@@ -68,7 +68,7 @@ function reconcile(): void {
       <CardContext.Provider
         value={{ win: entry.win, doc: entry.win.document, cardId: card.id, preview: false }}
       >
-        <CardFrame card={card} editMode={editMode} />
+        <CardFrame card={card} themes={themes} editMode={editMode} />
       </CardContext.Provider>,
     );
   }

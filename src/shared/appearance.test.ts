@@ -3,6 +3,7 @@ import {
   BUILTIN_THEMES,
   DEFAULT_THEME_ID,
   appearanceVars,
+  effectiveRadius,
   findTheme,
   resolveAppearance,
   type AppearanceStyle,
@@ -99,6 +100,7 @@ describe('appearanceVars', () => {
   it('aplica fonte, escala, raio e borda', () => {
     const vars = appearanceVars({
       ...base,
+      blur: 'nenhum',
       fontFamily: 'mono',
       fontScale: 1.2,
       radius: 9,
@@ -111,5 +113,20 @@ describe('appearanceVars', () => {
     expect(vars['--dg-radius']).toBe('9px');
     expect(vars['--dg-border-width']).toBe('2px');
     expect(vars['--dg-border']).toBe('rgba(255, 0, 0, 0.5)');
+  });
+});
+
+describe('effectiveRadius', () => {
+  it('sem desfoque o raio é livre', () => {
+    expect(effectiveRadius({ ...base, blur: 'nenhum', radius: 23 })).toBe(23);
+  });
+
+  it('com desfoque segue os cantos que o Windows desenha (0, 4 ou 8)', () => {
+    const r = (radius: number) => effectiveRadius({ ...base, blur: 'acrilico', radius });
+    expect([r(0), r(1), r(2), r(4), r(5), r(6), r(18), r(32)]).toEqual([0, 0, 4, 4, 4, 8, 8, 8]);
+  });
+
+  it('as variáveis CSS usam o raio efetivo', () => {
+    expect(appearanceVars({ ...base, blur: 'vidro', radius: 18 })['--dg-radius']).toBe('8px');
   });
 });

@@ -1,7 +1,9 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
+import { resolveAppearance, type CustomTheme } from '@shared/appearance';
 import type { CardInstance } from '@shared/config';
 import { getManifest } from '@widgets/manifests';
 import { useCardContext } from '@ui/CardContext';
+import { cardSurfaceProps } from '@ui/cardStyle';
 import { CloseIcon, GearIcon, LockIcon, MoveIcon, UnlockIcon } from '@ui/icons';
 import { useWindowSize } from '@ui/useWindowSize';
 import { WidgetView } from '@ui/WidgetView';
@@ -108,7 +110,13 @@ function EditBar({ card }: { card: CardInstance }) {
   );
 }
 
-export function CardFrame({ card, editMode }: { card: CardInstance; editMode: boolean }) {
+interface CardFrameProps {
+  card: CardInstance;
+  themes: readonly CustomTheme[];
+  editMode: boolean;
+}
+
+export function CardFrame({ card, themes, editMode }: CardFrameProps) {
   const { win } = useCardContext();
   const size = useWindowSize(win);
 
@@ -118,17 +126,12 @@ export function CardFrame({ card, editMode }: { card: CardInstance; editMode: bo
 
   useInteractiveTracking(card.id, !editMode);
 
-  const classes = [
-    'dg-card',
-    `dg-theme-${card.appearance.themeId}`,
-    editMode && 'is-editing',
-    card.locked && 'is-locked',
-  ]
+  const classes = ['dg-card', editMode && 'is-editing', card.locked && 'is-locked']
     .filter(Boolean)
     .join(' ');
 
   return (
-    <div className={classes}>
+    <div className={classes} {...cardSurfaceProps(resolveAppearance(card.appearance, themes))}>
       <div className="dg-card__content">
         <WidgetView
           widgetType={card.widgetType}

@@ -106,7 +106,7 @@ export const BUILTIN_THEMES: readonly ThemeDef[] = [
     blur: 'acrilico',
     textColor: '#f4f6ff',
     accentColor: '#8fb0ff',
-    radius: 18,
+    radius: 8,
     borderWidth: 1,
     borderColor: '#ffffff',
     borderOpacity: 0.16,
@@ -134,7 +134,7 @@ export const BUILTIN_THEMES: readonly ThemeDef[] = [
     blur: 'acrilico',
     textColor: '#161a24',
     accentColor: '#2f54eb',
-    radius: 18,
+    radius: 8,
     borderWidth: 1,
     borderColor: '#ffffff',
     borderOpacity: 0.55,
@@ -148,7 +148,7 @@ export const BUILTIN_THEMES: readonly ThemeDef[] = [
     blur: 'vidro',
     textColor: '#eafcff',
     accentColor: '#2ef2ff',
-    radius: 16,
+    radius: 8,
     borderWidth: 1.5,
     borderColor: '#ff3df2',
     borderOpacity: 0.9,
@@ -222,7 +222,21 @@ function luminance(hex: string): number {
 
 const isLight = (hex: string): boolean => luminance(hex) > 0.4;
 
-/** Sombra que de fato aparece: com desfoque, o recorte da janela cortaria a sombra externa. */
+/** Raios de canto que o DWM desenha (DONOTROUND, ROUNDSMALL, ROUND), em DIP. */
+export const BLUR_RADII = [0, 4, 8] as const;
+
+/**
+ * Raio que de fato aparece. Com desfoque, o DWM do Windows 11 ignora a região da janela ao
+ * desenhar o fundo desfocado; o único recorte respeitado é o arredondamento do próprio DWM,
+ * que só existe nestes tamanhos. O CSS acompanha para não sobrar ponta desfocada.
+ */
+export function effectiveRadius(style: AppearanceStyle): number {
+  if (style.blur === 'nenhum') return style.radius;
+  if (style.radius < 2) return 0;
+  return style.radius < 6 ? 4 : 8;
+}
+
+/** Sombra que de fato aparece: com desfoque, a margem da sombra ficaria desfocada. */
 export function effectiveShadow(style: AppearanceStyle): Shadow {
   if (style.blur !== 'nenhum' && (style.shadow === 'suave' || style.shadow === 'forte')) {
     return 'nenhuma';
@@ -256,7 +270,7 @@ export function appearanceVars(style: AppearanceStyle): Record<string, string> {
     '--dg-text': style.textColor,
     '--dg-accent': style.accentColor,
     '--dg-on-accent': isLight(style.accentColor) ? '#0d1220' : '#ffffff',
-    '--dg-radius': `${style.radius}px`,
+    '--dg-radius': `${effectiveRadius(style)}px`,
     '--dg-border-width': `${style.borderWidth}px`,
     '--dg-border': rgba(style.borderColor, style.borderOpacity),
     '--dg-shadow': shadows[shadow],

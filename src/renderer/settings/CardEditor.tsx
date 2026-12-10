@@ -1,9 +1,11 @@
+import { resolveAppearance, type CustomTheme } from '@shared/appearance';
 import { cardDisplayNames, currentCardSize, type CardPatch } from '@shared/cards';
 import type { CardInstance } from '@shared/config';
 import { resolveWidgetConfig } from '@widgets/config';
 import { getWidget } from '@widgets/registry';
 import { CloseIcon, LockIcon, UnlockIcon } from '@ui/icons';
 import { WidgetPreview } from '@ui/WidgetPreview';
+import { AppearanceEditor, useOverridesDraft } from './AppearanceEditor';
 
 const api = window.deskglass;
 const MAIN_BOX = { width: 600, height: 230 };
@@ -12,10 +14,12 @@ const MODEL_BOX = { width: 136, height: 80 };
 interface CardEditorProps {
   card: CardInstance;
   cards: readonly CardInstance[];
+  themes: readonly CustomTheme[];
 }
 
-export function CardEditor({ card, cards }: CardEditorProps) {
+export function CardEditor({ card, cards, themes }: CardEditorProps) {
   const widget = getWidget(card.widgetType);
+  const overrides = useOverridesDraft(card);
   if (!widget) {
     return (
       <section className="page">
@@ -35,6 +39,10 @@ export function CardEditor({ card, cards }: CardEditorProps) {
   const size = currentCardSize(card, widget.size.default);
   const update = (patch: CardPatch) => void api.invoke('cards:update', card.id, patch);
   const ConfigPanel = widget.ConfigPanel;
+  const style = resolveAppearance(
+    { themeId: card.appearance.themeId, overrides: overrides.draft },
+    themes,
+  );
 
   return (
     <section className="page">
@@ -69,6 +77,7 @@ export function CardEditor({ card, cards }: CardEditorProps) {
           config={config}
           size={size}
           box={MAIN_BOX}
+          appearance={style}
         />
       </div>
 
@@ -91,6 +100,7 @@ export function CardEditor({ card, cards }: CardEditorProps) {
                   config={config}
                   size={layout.size ?? widget.size.default}
                   box={MODEL_BOX}
+                  appearance={style}
                 />
               </span>
               <span className="model__name">{layout.name}</span>
@@ -114,6 +124,14 @@ export function CardEditor({ card, cards }: CardEditorProps) {
           <p className="page__note">Este widget não tem opções.</p>
         )}
       </div>
+
+      <AppearanceEditor
+        card={card}
+        themes={themes}
+        config={config}
+        size={size}
+        overrides={overrides}
+      />
     </section>
   );
 }

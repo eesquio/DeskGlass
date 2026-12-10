@@ -1,4 +1,6 @@
+import { DEFAULT_THEME_ID, findTheme, type AppearanceStyle } from '@shared/appearance';
 import type { Size } from '@shared/types';
+import { cardSurfaceProps } from './cardStyle';
 import { CardContext } from './CardContext';
 import { WidgetView } from './WidgetView';
 
@@ -10,7 +12,11 @@ interface WidgetPreviewProps {
   size: Size;
   /** Espaço disponível para a miniatura. */
   box: Size;
+  /** Aparência (padrão: Vidro fosco). */
+  appearance?: AppearanceStyle;
 }
+
+const DEFAULT_STYLE = findTheme(DEFAULT_THEME_ID, []).style;
 
 const previewContext = {
   win: window,
@@ -20,7 +26,14 @@ const previewContext = {
 };
 
 /** Pré-visualização ao vivo de um widget com a moldura de vidro, reduzida para caber em `box`. */
-export function WidgetPreview({ widgetType, layout, config, size, box }: WidgetPreviewProps) {
+export function WidgetPreview({
+  widgetType,
+  layout,
+  config,
+  size,
+  box,
+  appearance = DEFAULT_STYLE,
+}: WidgetPreviewProps) {
   const scale = Math.min(box.width / size.width, box.height / size.height, 1);
   return (
     <div
@@ -33,7 +46,7 @@ export function WidgetPreview({ widgetType, layout, config, size, box }: WidgetP
         style={{ width: size.width, height: size.height, transform: `scale(${scale})` }}
       >
         <CardContext.Provider value={previewContext}>
-          <div className="dg-card dg-theme-vidro-fosco">
+          <div className="dg-card" {...cardSurfaceProps(appearance)}>
             <div className="dg-card__content">
               <WidgetView widgetType={widgetType} layout={layout} config={config} size={size} />
             </div>

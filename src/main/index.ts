@@ -13,6 +13,7 @@ import { onTaskbarCreated, onTimeChange } from './desktop/desktopIntegration';
 import { DisplayService } from './displays/displayService';
 import { registerIpc } from './ipc';
 import { AppState } from './state/appState';
+import { confirmAction } from './app/confirm';
 import { createThemeHandlers } from './app/themes';
 import { newCard } from './state/cardFactory';
 import { createConfigRepository } from './state/configRepository';
@@ -85,21 +86,18 @@ async function start(): Promise<void> {
     return card.id;
   }
 
-  async function confirmRemove(id: string): Promise<boolean> {
+  async function confirmRemove(requester: WebContents, id: string): Promise<boolean> {
     const card = state.card(id);
     if (!card) return false;
     const name = getManifest(card.widgetType)?.name ?? card.widgetType;
-    const { response } = await dialog.showMessageBox({
-      type: 'warning',
-      title: 'Remover card',
-      message: `Remover o card “${name}”?`,
-      detail: 'As configurações deste card serão apagadas. Esta ação não pode ser desfeita.',
-      buttons: ['Remover', 'Cancelar'],
-      defaultId: 1,
-      cancelId: 1,
-      noLink: true,
-    });
-    if (response !== 0) return false;
+    const ok = await confirmAction(
+      requester,
+      'Remover card',
+      `Remover o card “${name}”?`,
+      'As configurações deste card serão apagadas. Esta ação não pode ser desfeita.',
+      'Remover',
+    );
+    if (!ok || !state.card(id)) return false;
     state.removeCard(id);
     return true;
   }
@@ -156,7 +154,7 @@ async function start(): Promise<void> {
           if (layout?.size) cards.resizeTo(id, layout.size);
         }
       },
-      'cards:remove': (_e, id) => confirmRemove(id),
+      'cards:remove': (e, id) => confirmRemove(e.sender, id),
       'settings:update': (_e, patch) => updateSettings(patch),
       ...createThemeHandlers(state),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),

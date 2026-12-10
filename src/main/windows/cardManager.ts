@@ -1,8 +1,10 @@
 import type { BrowserWindow } from 'electron';
+import { effectiveRadius, resolveAppearance } from '@shared/appearance';
 import { setCardPlacement } from '@shared/cards';
 import { placementFromRect, resolvePlacement, topologyKey } from '@shared/placement';
 import type { Rect, Size, SizeLimits } from '@shared/types';
 import { getManifest } from '@widgets/manifests';
+import { applyBlur } from '../desktop/blur';
 import { attachToDesktop, pushToBottom } from '../desktop/desktopIntegration';
 import type { DisplayService } from '../displays/displayService';
 import type { AppState } from '../state/appState';
@@ -106,6 +108,7 @@ export class CardManager {
     for (const [id, slot] of this.slots) {
       if (!slot.shown || !slot.win || slot.win.isDestroyed()) continue;
       this.applyMouse(id);
+      this.applyAppearance(id);
       this.applyVisibility(slot.win);
     }
   }
@@ -145,6 +148,7 @@ export class CardManager {
     slot.shown = true;
     this.layout(id);
     attachToDesktop(win);
+    this.applyAppearance(id);
     this.applyMouse(id);
     this.applyVisibility(win);
   }
@@ -163,6 +167,15 @@ export class CardManager {
     // a segunda chamada (já no monitor de destino) acerta o tamanho final.
     const after = win.getBounds();
     if (after.width !== rect.width || after.height !== rect.height) win.setBounds(rect);
+  }
+
+  /** Desfoque nativo conforme o tema/ajustes do card (o resto da aparência é CSS). */
+  private applyAppearance(id: string): void {
+    const card = this.state.card(id);
+    const slot = this.slots.get(id);
+    if (!card || !slot?.shown || !slot.win || slot.win.isDestroyed()) return;
+    const style = resolveAppearance(card.appearance, this.state.themes);
+    applyBlur(slot.win, style.blur, effectiveRadius(style));
   }
 
   private savePlacement(id: string): void {

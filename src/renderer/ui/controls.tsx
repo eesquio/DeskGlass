@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import './controls.css';
 
 /** Interruptor com rótulo, usado nos painéis de configuração dos widgets. */
@@ -30,10 +30,12 @@ export function Segmented<T extends string>(props: {
   value: T;
   options: readonly { value: T; label: string }[];
   onChange(value: T): void;
+  /** Rótulo só para leitores de tela (quando a linha já mostra o rótulo ao lado). */
+  hideLabel?: boolean;
 }) {
   return (
-    <fieldset className="dg-segmented">
-      <legend>{props.label}</legend>
+    <fieldset className={`dg-segmented${props.hideLabel ? ' dg-segmented--inline' : ''}`}>
+      <legend className={props.hideLabel ? 'dg-visually-hidden' : undefined}>{props.label}</legend>
       <div className="dg-segmented__options">
         {props.options.map((o) => (
           <button
@@ -48,5 +50,49 @@ export function Segmented<T extends string>(props: {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** Controle deslizante com o valor formatado ao lado. */
+export function Slider(props: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  format(value: number): string;
+  onChange(value: number): void;
+}) {
+  const percent = ((props.value - props.min) / (props.max - props.min)) * 100;
+  return (
+    <span className="dg-slider">
+      <input
+        type="range"
+        aria-label={props.label}
+        min={props.min}
+        max={props.max}
+        step={props.step}
+        value={props.value}
+        style={{ '--fill': `${percent}%` } as CSSProperties}
+        onChange={(e) => props.onChange(Number(e.target.value))}
+      />
+      <output className="dg-slider__value">{props.format(props.value)}</output>
+    </span>
+  );
+}
+
+/** Escolha de cor (seletor do sistema) com amostra e código. */
+export function ColorField(props: { label: string; value: string; onChange(value: string): void }) {
+  return (
+    <label className="dg-color" title={props.label}>
+      <input
+        type="color"
+        aria-label={props.label}
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+      />
+      <span className="dg-color__swatch" style={{ background: props.value }} aria-hidden="true" />
+      <span className="dg-color__code">{props.value.toUpperCase()}</span>
+    </label>
   );
 }

@@ -1,10 +1,17 @@
+import type { AppearanceStyle } from '@shared/appearance';
 import { widgets } from '@widgets/registry';
 import { WidgetPreview } from '@ui/WidgetPreview';
 
 const api = window.deskglass;
 const PREVIEW_BOX = { width: 250, height: 140 };
 
-export function Gallery({ onAdded }: { onAdded(id: string): void }) {
+interface GalleryProps {
+  /** Aparência dos cards novos (tema padrão). */
+  appearance: AppearanceStyle;
+  onAdded(id: string): void;
+}
+
+export function Gallery({ appearance, onAdded }: GalleryProps) {
   const add = async (widgetType: string) => onAdded(await api.invoke('cards:add', widgetType));
 
   return (
@@ -28,6 +35,7 @@ export function Gallery({ onAdded }: { onAdded(id: string): void }) {
                   config={w.defaultConfig}
                   size={layout?.size ?? w.size.default}
                   box={PREVIEW_BOX}
+                  appearance={appearance}
                 />
               </div>
               <div className="tile__text">

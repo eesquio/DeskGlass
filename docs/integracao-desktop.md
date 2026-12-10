@@ -79,14 +79,21 @@ Detalhes da abordagem A (`src/main/desktop/blur.ts`):
 
 - A API não é documentada, mas é estável desde o Windows 10 e usada por utilitários conhecidos
   (TranslucentTB, Rainmeter). Se um dia falhar, o card continua funcionando, só sem desfoque.
-- Sem recorte, o DWM desfoca o retângulo inteiro da janela (cantos quadrados) e desenha uma borda
-  própria de 1 px. Por isso: `DWMWA_WINDOW_CORNER_PREFERENCE = DONOTROUND`,
-  `DWMWA_BORDER_COLOR = NONE` e `SetWindowRgn` com um retângulo arredondado no raio do card,
-  em pixels físicos (reaplicado quando o tamanho, o raio ou a escala do monitor mudam).
+- **Cantos:** o DWM do Windows 11 ignora a região da janela (`SetWindowRgn`/`setShape`) ao
+  desenhar o fundo desfocado — com um recorte de raio livre sobravam pontas desfocadas nos cantos
+  (verificado comparando pixels com e sem o app). O único recorte que o DWM respeita é o
+  arredondamento dele próprio (`DWMWA_WINDOW_CORNER_PREFERENCE`), que só existe em três tamanhos:
+  retos (0), pequenos (4 px) e arredondados (8 px). Por isso, **com desfoque o raio do card é um
+  desses três** (`effectiveRadius` em `shared/appearance.ts`; o CSS usa o mesmo valor). Sem
+  desfoque o raio é livre (0–32 px). O DWM acompanha sozinho mudanças de tamanho e de escala.
+- `DWMWA_BORDER_COLOR = NONE` remove a borda de 1 px que o DWM desenharia; a borda é a do tema.
+- Com cantos arredondados o Windows desenha uma **sombra suave própria** em volta do card; a
+  opção "Sombra" do card (que precisa de margem transparente dentro da janela) só vale sem
+  desfoque. O "Brilho" é interno e funciona sempre.
 - A intensidade do desfoque é fixa pelo Windows; o usuário escolhe entre Nenhum, Vidro e Acrílico
   e controla a cor e a opacidade da camada por cima.
-- **Limitação:** com desfoque ligado, a sombra externa não aparece (o recorte a cortaria). A
-  sombra fica disponível só sem desfoque.
+- O evento `resize` pode chegar de dentro de uma chamada nativa; `applyBlur` adia nesse caso,
+  porque chamadas koffi aninhadas corrompem a memória (o app fechava com falha de segmentação).
 
 ## Renderizador único
 

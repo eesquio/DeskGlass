@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { findTheme } from '@shared/appearance';
 import { ticker } from '@ui/useNow';
 import { CardEditor } from './CardEditor';
 import { Gallery } from './Gallery';
 import { GeneralSettings } from './GeneralSettings';
 import { Sidebar } from './Sidebar';
+import { ThemesPage } from './ThemesPage';
 import { useSnapshot } from './useSnapshot';
 import type { View } from './view';
 
@@ -52,10 +54,16 @@ export function App() {
             </button>
           </div>
         )}
-        {current.kind === 'gallery' && <Gallery onAdded={(id) => setView({ kind: 'card', id })} />}
-        {current.kind === 'card' && card && (
-          <CardEditor key={card.id} card={card} cards={snapshot.cards} />
+        {current.kind === 'gallery' && (
+          <Gallery
+            appearance={findTheme(snapshot.settings.defaultThemeId, snapshot.themes).style}
+            onAdded={(id) => setView({ kind: 'card', id })}
+          />
         )}
+        {current.kind === 'card' && card && (
+          <CardEditor key={card.id} card={card} cards={snapshot.cards} themes={snapshot.themes} />
+        )}
+        {current.kind === 'themes' && <ThemesPage snapshot={snapshot} />}
         {current.kind === 'general' && <GeneralSettings snapshot={snapshot} />}
       </main>
     </div>

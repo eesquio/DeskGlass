@@ -187,23 +187,3 @@ export function setDwmInt(hwnd: number, attr: number, value: number): number {
 
 export const DWMWA_BORDER_COLOR = 34;
 export const DWMWA_COLOR_NONE = 0xfffffffe;
-
-const gdi32 = koffi.load('gdi32.dll');
-const CreateRoundRectRgn = guard(
-  gdi32.func('intptr_t __stdcall CreateRoundRectRgn(int x1, int y1, int x2, int y2, int w, int h)'),
-);
-const SetWindowRgn = guard(
-  user32.func('int __stdcall SetWindowRgn(intptr_t hwnd, intptr_t rgn, bool redraw)'),
-);
-
-/** Recorta a janela num retângulo arredondado (pixels físicos). O Windows passa a ser dono da região. */
-export function setRoundRegion(hwnd: number, width: number, height: number, radius: number): void {
-  const d = Math.max(0, Math.round(radius * 2));
-  const rgn = CreateRoundRectRgn(0, 0, width + 1, height + 1, d, d);
-  SetWindowRgn(hwnd, rgn, true);
-}
-
-/** Remove o recorte da janela. */
-export function clearRegion(hwnd: number): void {
-  SetWindowRgn(hwnd, 0, true);
-}
