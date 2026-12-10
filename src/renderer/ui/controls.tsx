@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import './controls.css';
 
 /** Interruptor com rótulo, usado nos painéis de configuração dos widgets. */
@@ -117,6 +117,48 @@ export function TextField(props: {
         spellCheck={false}
         onChange={(e) => props.onChange(e.target.value)}
       />
+      {props.hint && <small>{props.hint}</small>}
+    </label>
+  );
+}
+
+/**
+ * Número inteiro com unidade ao lado. Enquanto a pessoa digita, só valores válidos (dentro de
+ * min e max) são aplicados; ao sair do campo ele volta a mostrar o valor em vigor.
+ */
+export function NumberField(props: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  suffix?: string;
+  hint?: ReactNode;
+  onChange(value: number): void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <label className="dg-textfield dg-numberfield">
+      <span>{props.label}</span>
+      <span className="dg-numberfield__box">
+        <input
+          type="number"
+          inputMode="numeric"
+          min={props.min}
+          max={props.max}
+          step={1}
+          value={draft ?? String(props.value)}
+          onChange={(e) => {
+            const text = e.target.value;
+            setDraft(text);
+            const n = Number(text);
+            if (text !== '' && Number.isInteger(n) && n >= props.min && n <= props.max) {
+              props.onChange(n);
+            }
+          }}
+          onBlur={() => setDraft(null)}
+        />
+        {props.suffix && <span className="dg-numberfield__suffix">{props.suffix}</span>}
+      </span>
       {props.hint && <small>{props.hint}</small>}
     </label>
   );

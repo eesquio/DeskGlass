@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import type { CardInstance } from '@shared/config';
 import { definePerCardDomain } from './data';
 
 /** Domínio de exemplo: um contador por card. */
@@ -51,5 +52,48 @@ describe('definePerCardDomain', () => {
     expect(counter.describeCard?.(doc, 'z')).toBeNull();
     expect(counter.removeCard?.(doc, 'a').cards).toEqual({ b: { value: 1 } });
     expect(counter.removeCard?.(doc, 'z')).toBe(doc);
+  });
+});
+
+describe('definePerCardDomain com avisos', () => {
+  /** Alarme por card: dispara em `at` e zera depois de disparar. */
+  const alarm = definePerCardDomain({
+    id: 'alarme',
+    version: 1,
+    content: z.object({ at: z.number().nullable() }),
+    emptyContent: () => ({ at: null }),
+    op: z.object({ at: z.number() }),
+    apply: (_content, op) => ({ at: op.at }),
+    describe: () => null,
+    alerts: (content, card) =>
+      content.at === null
+        ? []
+        : [
+            {
+              key: `${content.at}`,
+              at: content.at,
+              title: `Alarme ${card.id}`,
+              body: '',
+              sound: true,
+            },
+          ],
+    fire: (content, key) => (key === `${content.at}` ? { at: null } : content),
+  });
+  const card = (id: string) => ({ id, widgetType: 'alarme' }) as CardInstance;
+  const actx = (cards: CardInstance[]) => ({ cards, timeZone: 'UTC', now: 0 });
+
+  it('avisos só dos cards que existem, com o id do card na chave', () => {
+    let doc = alarm.apply(alarm.defaults(), { cardId: 'a', op: { at: 50 } }, ctx);
+    doc = alarm.apply(doc, { cardId: 'sumiu', op: { at: 70 } }, ctx);
+    expect(alarm.alerts!(doc, actx([card('a')]))).toEqual([
+      { key: 'a|50', at: 50, title: 'Alarme a', body: '', sound: true, cardId: 'a' },
+    ]);
+  });
+
+  it('disparar entrega a chave do próprio card ao conteúdo certo', () => {
+    const doc = alarm.apply(alarm.defaults(), { cardId: 'a', op: { at: 50 } }, ctx);
+    expect(alarm.fire!(doc, 'a|50', 60, actx([card('a')])).cards.a).toEqual({ at: null });
+    expect(alarm.fire!(doc, 'a|49', 60, actx([card('a')]))).toBe(doc);
+    expect(alarm.fire!(doc, 'b|50', 60, actx([card('a')]))).toBe(doc);
   });
 });

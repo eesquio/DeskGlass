@@ -84,7 +84,14 @@ export interface PerCardSpec<C, O> {
   describe(content: C): string | null;
   /** Migrações a partir da v1 (a v0 — arquivo sem versão, nunca gravado — começa vazia). */
   migrations?: readonly DataMigration[];
+  /** Avisos de um card (a chave volta prefixada com o id do card). */
+  alerts?(content: C, card: CardInstance, ctx: AlertContext): DueAlert[];
+  /** Registra o disparo de um aviso do card (`key` sem o prefixo). */
+  fire?(content: C, key: string, firedAt: number, card: CardInstance, ctx: AlertContext): C;
 }
+
+/** Chave de aviso de um card: "<cardId>|<chave do conteúdo>". */
+const KEY_SEP = '|';
 
 /** Domínio em que cada card tem o seu próprio conteúdo (notas, tarefas, compras...). */
 export function definePerCardDomain<C, O>(
@@ -117,5 +124,29 @@ export function definePerCardDomain<C, O>(
       const content = doc.cards[cardId];
       return content === undefined ? null : spec.describe(content);
     },
+    ...(spec.alerts && {
+      alerts(doc: PerCardDoc<C>, ctx: AlertContext): DueAlert[] {
+        return ctx.cards.flatMap((card) => {
+          const content = doc.cards[card.id];
+          if (content === undefined) return [];
+          return spec.alerts!(content, card, ctx).map((alert) => ({
+            ...alert,
+            key: `${card.id}${KEY_SEP}${alert.key}`,
+            cardId: card.id,
+          }));
+        });
+      },
+    }),
+    ...(spec.fire && {
+      fire(doc: PerCardDoc<C>, key: string, firedAt: number, ctx: AlertContext): PerCardDoc<C> {
+        const sep = key.indexOf(KEY_SEP);
+        const cardId = key.slice(0, sep);
+        const card = ctx.cards.find((c) => c.id === cardId);
+        const content = doc.cards[cardId];
+        if (sep < 0 || !card || content === undefined) return doc;
+        const next = spec.fire!(content, key.slice(sep + 1), firedAt, card, ctx);
+        return next === content ? doc : { ...doc, cards: { ...doc.cards, [cardId]: next } };
+      },
+    }),
   };
 }

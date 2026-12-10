@@ -390,3 +390,18 @@
   font-size: 12.5px;
   color: var(--s-muted, #9aa1b2);
 }
+
+/* ---------- Número com unidade ---------- */
+.dg-numberfield__box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dg-textfield.dg-numberfield input {
+  width: 96px;
+}
+
+.dg-numberfield__suffix {
+  color: var(--s-muted, #9aa1b2);
+}

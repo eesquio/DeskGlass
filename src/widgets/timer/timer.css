@@ -1,0 +1,162 @@
+/* Cronômetro, timer e Pomodoro: o relógio é o protagonista e acompanha o tamanho do card. */
+.timer {
+  container-type: size;
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 0.6em;
+  font-size: calc(var(--dg-font-scale, 1) * 14px);
+}
+
+.timer__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  color: var(--dg-muted);
+  font-size: 0.9em;
+}
+
+.timer__phase {
+  font-weight: 600;
+}
+
+.timer__phase.is-short,
+.timer__phase.is-long,
+.timer__phase.is-done {
+  color: var(--dg-accent);
+}
+
+.timer__cycle {
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer__clock {
+  font-family: var(--dg-font-display);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timer--digital .timer__clock {
+  font-size: clamp(1.8em, min(30cqh, 21cqw), 7em);
+}
+
+.timer.is-paused .timer__clock {
+  opacity: 0.7;
+}
+
+.timer.is-done .timer__clock {
+  color: var(--dg-accent);
+}
+
+.timer__bar {
+  width: 72%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--dg-fill);
+  overflow: hidden;
+}
+
+.timer__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--dg-accent);
+}
+
+.timer__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 0.35em;
+}
+
+.timer__btn {
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 50%;
+  background: var(--dg-fill);
+  color: var(--dg-text);
+}
+
+.timer__btn svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.timer__btn--main {
+  width: 2.9em;
+  height: 2.9em;
+  background: var(--dg-accent);
+  color: var(--dg-on-accent, #fff);
+}
+
+.timer__btn--main:hover {
+  background: var(--dg-accent);
+  color: var(--dg-on-accent, #fff);
+  filter: brightness(1.08);
+}
+
+.timer__btn--main svg {
+  width: 1.35em;
+  height: 1.35em;
+}
+
+/* ---------- Anel ---------- */
+.timer__ring {
+  position: relative;
+  width: min(100%, 72cqh);
+  aspect-ratio: 1;
+  min-height: 0;
+}
+
+.timer__ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.timer__track,
+.timer__arc {
+  fill: none;
+  stroke-width: 5;
+}
+
+.timer__track {
+  stroke: var(--dg-line);
+}
+
+.timer__arc {
+  stroke: var(--dg-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s linear;
+}
+
+.timer__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  container-type: inline-size;
+}
+
+.timer--anel .timer__clock {
+  font-size: clamp(1.2em, 21cqw, 4em);
+}
+
+.timer--anel .timer__label {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  font-size: clamp(0.7em, 7cqw, 1em);
+}
