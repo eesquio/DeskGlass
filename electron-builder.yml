@@ -6,6 +6,7 @@ directories:
   buildResources: build
 files:
   - out/**
+  - resources/**
   - package.json
   - '!**/node_modules/koffi/src/**'
   - '!**/node_modules/koffi/vendor/**'
@@ -14,6 +15,8 @@ files:
   - '!**/node_modules/koffi/build/koffi/win32_{arm64,ia32}/**'
 asarUnpack:
   - '**/node_modules/koffi/build/**'
+  # Ícones da bandeja e das janelas: o Windows precisa de um arquivo fora do asar.
+  - resources/**
 win:
   target:
     - target: nsis

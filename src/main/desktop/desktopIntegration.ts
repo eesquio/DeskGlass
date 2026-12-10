@@ -91,3 +91,10 @@ export function onTaskbarCreated(win: BrowserWindow, callback: () => void): void
   taskbarCreatedMessage ||= win32.registerWindowMessage('TaskbarCreated');
   win.hookWindowMessage(taskbarCreatedMessage, () => callback());
 }
+
+const WM_TIMECHANGE = 0x001e;
+
+/** Avisa quando o horário do sistema muda (ajuste manual, fuso, sincronização). */
+export function onTimeChange(win: BrowserWindow, callback: () => void): void {
+  win.hookWindowMessage(WM_TIMECHANGE, () => callback());
+}

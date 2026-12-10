@@ -42,6 +42,29 @@ por que a abordagem foi escolhida e como ela foi testada. Código: `src/main/des
 3. **O callback de `hookWindowMessage` é síncrono** (confirmado lendo o `WINDOWPOS` e conferindo o hwnd),
    então alterar `hwndInsertAfter` dentro dele tem efeito.
 
+## Cliques e modo de edição
+
+- **Fora do modo de edição** o card chama `setIgnoreMouseEvents(true, { forward: true })`: a janela
+  ganha `WS_EX_TRANSPARENT` e os cliques chegam aos ícones da área de trabalho. O `forward` mantém
+  os eventos de movimento do mouse; quando o ponteiro está sobre um elemento `[data-interactive]`
+  o host avisa (`card:interactive`) e o principal volta a aceitar cliques só enquanto ele estiver ali.
+- **No modo de edição** (atalho global, bandeja ou configurações) o card aceita cliques, a
+  superfície inteira vira região de arraste (`-webkit-app-region: drag`, movimento nativo do
+  Windows) e aparecem a barra (travar, configurar, remover) e a alça de redimensionar. A alça manda
+  deslocamentos (`card:resize`) e o principal aplica `setBounds` respeitando os limites do widget.
+- **Fim do arraste** (`moved`, disparado no `WM_EXITSIZEMOVE`) e **fim do redimensionamento** gravam
+  a posição na topologia de monitores atual (`placementFromRect`) e reenquadram o card na área visível.
+- **Card travado**: sem região de arraste e sem alça; trocar de modelo não muda o tamanho.
+
+## Quando a integração é reaplicada
+
+| Evento                                             | Ação                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------ |
+| `TaskbarCreated` (Explorer reiniciou)              | reanexa (dono, estilo, fundo) e reposiciona, após 1,5 s      |
+| `resume` / `unlock-screen`                         | idem e atualiza os relógios (`clock:refresh`)                |
+| `WM_TIMECHANGE` (horário do sistema mudou)         | atualiza os relógios                                         |
+| `display-added/removed/metrics-changed` (debounce) | reposiciona todos os cards com `resolvePlacement` sem gravar |
+
 ## Renderizador único
 
 Todos os cards são janelas filhas abertas pelo host oculto com `window.open('about:blank', 'card:<id>')`

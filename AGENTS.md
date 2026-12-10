@@ -26,9 +26,13 @@ Regras:
 
 1. **Lógica de negócio é pura** (em `shared/` ou `widgets/<id>/logic.ts`) e tem teste Vitest ao lado (`*.test.ts`).
 2. **Widgets nunca usam `window`/`document` globais.** Use `useCardContext()` (`win`, `doc`): os cards são
-   desenhados pelo host oculto dentro de janelas filhas.
-3. **Widget novo = pasta nova** em `src/widgets/<id>/` exportando `definition` em `index.ts`.
-   O registry descobre sozinho (`import.meta.glob`). Não edite o núcleo para registrar widgets.
+   desenhados pelo host oculto dentro de janelas filhas. Para a hora atual use `useNow(unidade)` (`@ui/useNow`).
+   Elementos clicáveis de um widget levam `data-interactive`: fora do modo de edição o card deixa o
+   clique passar para a área de trabalho, exceto sobre eles.
+3. **Widget novo = pasta nova** em `src/widgets/<id>/` com `manifest.ts` (exporta `manifest`: nome, ícone,
+   limites de tamanho, modelos, schema zod e padrões — sem React, o processo principal também lê) e
+   `index.tsx` (exporta `definition` = manifesto + `Card` + `ConfigPanel`). O registry descobre sozinho
+   (`import.meta.glob`). Não edite o núcleo para registrar widgets.
 4. **Toda gravação de dados passa por um `DocumentRepository`** (gravação atômica, backup, migração).
    Nunca use `fs.writeFile` direto em arquivos de dados do usuário.
 5. **Mudou o formato de um arquivo de dados?** Incremente `schemaVersion` e escreva a migração com teste.

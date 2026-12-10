@@ -5,11 +5,11 @@ import { applyCardPatch } from '@shared/cards';
 import type { AppSettings } from '@shared/config';
 import type { AppSnapshot, EventChannels } from '@shared/ipc';
 import { getManifest } from '@widgets/manifests';
-import iconPath from '../../resources/icon.ico?asset';
+import iconPath from '../../resources/icon.ico?asset&asarUnpack';
 import { applyAutostart, launchedAtLogin } from './app/autostart';
 import { registerEditShortcut } from './app/shortcuts';
 import { createTray } from './app/tray';
-import { onTaskbarCreated } from './desktop/desktopIntegration';
+import { onTaskbarCreated, onTimeChange } from './desktop/desktopIntegration';
 import { DisplayService } from './displays/displayService';
 import { registerIpc } from './ipc';
 import { AppState } from './state/appState';
@@ -19,8 +19,6 @@ import { CardManager } from './windows/cardManager';
 import { createHostWindow } from './windows/hostWindow';
 import { getSettingsWindow, openSettingsWindow } from './windows/settingsWindow';
 
-const WM_TIMECHANGE = 0x001e;
-
 // Em desenvolvimento os dados ficam separados dos da versão instalada.
 if (!app.isPackaged) app.setPath('userData', join(app.getPath('appData'), 'DeskGlass-dev'));
 app.setAppUserModelId('com.deskglass.app');
@@ -28,7 +26,18 @@ app.setAppUserModelId('com.deskglass.app');
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  void app.whenReady().then(start);
+  void app
+    .whenReady()
+    .then(start)
+    .catch((error: unknown) => {
+      // Sem isto o processo ficaria vivo sem cards, sem bandeja e sem aviso.
+      console.error(error);
+      dialog.showErrorBox(
+        'DeskGlass não pôde iniciar',
+        `${error instanceof Error ? error.message : String(error)}\n\nSeus dados não foram alterados.`,
+      );
+      app.exit(1);
+    });
 }
 
 async function start(): Promise<void> {
@@ -162,13 +171,15 @@ async function start(): Promise<void> {
     setTimeout(() => {
       cards.reattachAll();
       cards.relayoutAll();
+      // Se o Windows destruiu janelas de card (ex.: junto com o Explorer), o host as reabre.
+      broadcast('state:changed', snapshot());
       broadcast('clock:refresh');
     }, 1500);
   };
   powerMonitor.on('resume', refreshDesktop);
   powerMonitor.on('unlock-screen', refreshDesktop);
   onTaskbarCreated(host, refreshDesktop);
-  host.hookWindowMessage(WM_TIMECHANGE, () => broadcast('clock:refresh'));
+  onTimeChange(host, () => broadcast('clock:refresh'));
 
   applyShortcut();
   applyAutostart(state.settings.autostart);
