@@ -1,0 +1,197 @@
+/* Lista de tarefas. Texto em tamanho fixo (escala da fonte do card). */
+.tasks {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-size: calc(var(--dg-font-scale, 1) * 14px);
+  line-height: 1.35;
+}
+
+.tasks__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.8em 0.95em 0.35em;
+}
+
+.tasks__title {
+  font-family: var(--dg-font-display);
+  font-size: 1.15em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tasks__count {
+  flex: none;
+  color: var(--dg-muted);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tasks__scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0.15em 0.4em;
+}
+
+.tasks__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tasks__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.1em;
+  padding: 0.2em 0.35em 0.2em 0.2em;
+  border-radius: 7px;
+  transition: transform 140ms ease;
+}
+
+.tasks__row:hover,
+.tasks__row:focus-within {
+  background: var(--dg-fill);
+}
+
+.tasks__row.is-dragging {
+  background: color-mix(in srgb, var(--dg-text) 12%, transparent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.tasks__handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 0.9em;
+  height: 1.6em;
+  color: var(--dg-muted);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+}
+
+.tasks__handle svg {
+  width: 0.5em;
+  fill: currentColor;
+}
+
+.tasks__row:hover .tasks__handle,
+.tasks__row:focus-within .tasks__handle,
+.tasks__row.is-dragging .tasks__handle {
+  opacity: 1;
+}
+
+.tasks__row.is-dragging .tasks__handle {
+  cursor: grabbing;
+}
+
+.tasks__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tasks__text.is-editing {
+  padding-block: 0.15em;
+}
+
+.tasks__row.is-done .tasks__text {
+  color: var(--dg-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--dg-text) 45%, transparent);
+}
+
+.tasks__delete {
+  opacity: 0;
+}
+
+.tasks__row:hover .tasks__delete,
+.tasks__row:focus-within .tasks__delete,
+.tasks__delete.dg-confirm--armed {
+  opacity: 1;
+}
+
+.tasks__done-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0.5em 0 0.15em;
+  padding: 0.25em 0.4em;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dg-muted);
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+.tasks__done-toggle:hover {
+  color: var(--dg-text);
+}
+
+.tasks__chevron {
+  width: 1em;
+  height: 1em;
+  transition: transform 140ms ease;
+}
+
+.tasks__chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.tasks__empty {
+  margin: 0.6em 0.6em;
+  color: var(--dg-muted);
+  font-size: 0.9em;
+}
+
+/* ---------- Compacta ---------- */
+.tasks--compacta {
+  font-size: calc(var(--dg-font-scale, 1) * 13px);
+}
+
+.tasks--compacta .tasks__scroll {
+  padding-top: 0.45em;
+}
+
+.tasks--compacta .tasks__row {
+  min-height: 1.8em;
+}
+
+/* ---------- Cartões ---------- */
+.tasks--cartoes .tasks__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tasks--cartoes .tasks__row {
+  margin-bottom: 0.4em;
+  padding: 0.5em 0.5em 0.5em 0.3em;
+  border-radius: 9px;
+  background: var(--dg-fill);
+}
+
+.tasks--cartoes .tasks__row:hover,
+.tasks--cartoes .tasks__row:focus-within {
+  background: color-mix(in srgb, var(--dg-text) 10%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tasks__row,
+  .tasks__chevron {
+    transition: none;
+  }
+}
+
+.tasks__handle.is-idle {
+  visibility: hidden;
+  cursor: default;
+}

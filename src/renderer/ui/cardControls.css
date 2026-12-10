@@ -63,3 +63,57 @@
   scrollbar-width: thin;
   scrollbar-color: var(--dg-line) transparent;
 }
+
+/* Caixa de marcar (tarefas, compras). */
+.dg-ccheck {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  padding: 0;
+  border: 1.5px solid var(--dg-muted);
+  border-radius: 0.32em;
+  background: transparent;
+  color: var(--dg-on-accent, #fff);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.dg-ccheck:hover {
+  border-color: var(--dg-text);
+}
+
+.dg-ccheck.is-checked {
+  border-color: var(--dg-accent);
+  background: var(--dg-accent);
+}
+
+.dg-ccheck svg {
+  width: 0.85em;
+  height: 0.85em;
+  stroke-width: 3;
+}
+
+.dg-ccheck:focus-visible {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: 2px;
+}
+
+/* Campo de adicionar item no rodapé do card. */
+.dg-addfield {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.45em 0.55em 0.55em;
+}
+
+.dg-addfield .dg-cinput {
+  flex: 1;
+}
+
+.dg-addfield__static {
+  color: var(--dg-muted);
+}

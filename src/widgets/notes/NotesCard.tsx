@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { CardButton } from '@ui/CardButton';
 import { useCardContext } from '@ui/CardContext';
 import {
   confirmDialog,
@@ -55,32 +56,6 @@ const SAMPLE: NotesContent = {
 
 function send(cardId: string, op: NotesOp): Promise<boolean> {
   return mutateWidgetData(DOMAIN, { cardId, op });
-}
-
-/** Botão do card; na pré-visualização vira só desenho (nada focável num preview oculto). */
-function CardButton(props: {
-  label: string;
-  readOnly: boolean;
-  disabled?: boolean;
-  className?: string;
-  onClick(): void;
-  children: ReactNode;
-}) {
-  const className = props.className ?? 'dg-cbtn';
-  if (props.readOnly) return <span className={className}>{props.children}</span>;
-  return (
-    <button
-      type="button"
-      data-interactive
-      className={className}
-      title={props.label}
-      aria-label={props.label}
-      disabled={props.disabled}
-      onClick={props.onClick}
-    >
-      {props.children}
-    </button>
-  );
 }
 
 export function NotesCard({ config, layout }: CardProps<NotesConfig>) {
