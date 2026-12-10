@@ -1,0 +1,107 @@
+/* Lembretes no card: hora em destaque, título, repetição. */
+.rem {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-size: calc(var(--dg-font-scale, 1) * 14px);
+  line-height: 1.35;
+}
+
+.rem__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.65em 0.6em 0.25em 0.95em;
+}
+
+.rem__title {
+  font-family: var(--dg-font-display);
+  font-size: 1.15em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rem__scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0.1em 0.4em 0.5em;
+}
+
+.rem__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rem__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.6em;
+  width: 100%;
+  padding: 0.4em 0.55em;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.rem__item {
+  cursor: pointer;
+}
+
+button.rem__item:hover,
+button.rem__item:focus-visible {
+  background: var(--dg-fill);
+  outline: none;
+}
+
+.rem__when {
+  grid-column: 1 / -1;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--dg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rem__when.is-soon {
+  color: var(--dg-accent);
+}
+
+.rem__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rem__repeat {
+  align-self: baseline;
+  color: var(--dg-muted);
+  font-size: 0.78em;
+  white-space: nowrap;
+}
+
+.rem__notes {
+  grid-column: 1 / -1;
+  color: var(--dg-muted);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.rem__row.is-off {
+  opacity: 0.55;
+}
+
+.rem__empty {
+  margin: 0.6em 0.55em;
+  color: var(--dg-muted);
+}
+
+/* Próximos: o primeiro em destaque. */
+.rem--proximos .rem__row:first-child .rem__name {
+  font-size: 1.12em;
+  font-weight: 600;
+}

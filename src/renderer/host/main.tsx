@@ -8,6 +8,7 @@ import { ticker } from '@ui/useNow';
 import '@widgets/registry';
 import { CardFrame } from './CardFrame';
 import { installStyles } from './styles';
+import { playChime } from '@ui/chime';
 
 /**
  * Host oculto: abre uma janela filha (window.open) por card e desenha o card nela.
@@ -81,6 +82,7 @@ api.on('state:changed', (next) => {
   reconcile();
 });
 api.on('clock:refresh', () => ticker.refresh());
+api.on('alert:sound', () => playChime());
 void api.invoke('state:get').then((initial) => {
   snapshot ??= initial;
   reconcile();

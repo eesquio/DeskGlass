@@ -33,6 +33,14 @@ export interface DueAlert {
   staleAfterMs?: number;
 }
 
+/** O que os alertas de um domínio podem consultar. */
+export interface AlertContext {
+  cards: readonly CardInstance[];
+  /** Fuso do Windows (as horas dos lembretes são locais). */
+  timeZone: string;
+  now: number;
+}
+
 // Métodos (não propriedades) para que um DataDomain específico caiba em DataDomain<unknown>.
 export interface DataDomain<D = unknown, Op = unknown> {
   id: string;
@@ -47,9 +55,9 @@ export interface DataDomain<D = unknown, Op = unknown> {
   removeCard?(doc: D, cardId: string): D;
   /** O que será apagado junto com o card ("3 notas"), ou null se nada. */
   describeCard?(doc: D, cardId: string): string | null;
-  alerts?(doc: D, cards: readonly CardInstance[]): DueAlert[];
+  alerts?(doc: D, ctx: AlertContext): DueAlert[];
   /** Registra que o alerta `key` disparou (para não disparar de novo). */
-  fire?(doc: D, key: string, firedAt: number, cards: readonly CardInstance[]): D;
+  fire?(doc: D, key: string, firedAt: number, ctx: AlertContext): D;
 }
 
 /** Limite do id de card aceito nas operações (ids reais são UUIDs). */

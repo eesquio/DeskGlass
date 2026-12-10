@@ -1,0 +1,143 @@
+/* Cadastro de lembretes no painel do card (janela de configurações). */
+.remp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--s-line, #2c303c);
+}
+
+.remp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.remp__head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.remp__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.remp__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--s-surface-2, #262a35);
+}
+
+.remp__row.is-off .remp__text {
+  opacity: 0.6;
+}
+
+.remp__switch {
+  position: relative;
+  display: flex;
+  flex: none;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.remp__switch input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.remp__switch input:checked + .dg-toggle__track {
+  background: var(--s-accent, #8b9cff);
+}
+
+.remp__switch input:checked + .dg-toggle__track::after {
+  transform: translateX(18px);
+  background: var(--s-on-accent, #10131c);
+}
+
+.remp__switch input:focus-visible + .dg-toggle__track {
+  outline: 2px solid var(--s-focus, #b9c3ff);
+  outline-offset: 2px;
+}
+
+.remp__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.remp__text strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.remp__text span {
+  color: var(--s-muted, #9aa1b2);
+  font-size: 12.5px;
+}
+
+.remp__actions {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.remp__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--s-line, #2c303c);
+  border-radius: 12px;
+  background: var(--s-surface, #1d2029);
+}
+
+.remp__form .dg-textfield input,
+.remp__form .dg-input {
+  max-width: none;
+}
+
+.remp__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.remp__next {
+  margin: -4px 0 0;
+  color: var(--s-muted, #9aa1b2);
+  font-size: 12.5px;
+}
+
+.remp__next.is-warn {
+  color: var(--s-warn, #e7b45a);
+}
+
+.remp__buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.remp__save {
+  border-color: var(--s-accent, #8b9cff);
+  background: var(--s-accent, #8b9cff);
+  color: var(--s-on-accent, #10131c);
+}
+
+.remp__save:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

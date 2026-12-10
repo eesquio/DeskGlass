@@ -19,6 +19,9 @@ import { createThemeHandlers } from './app/themes';
 import { searchPlaces } from './services/places';
 import { WeatherService, createWeatherCache } from './services/weatherService';
 import { WidgetDataService, createDomainRepository } from './services/widgetData';
+import { AlertScheduler } from './services/alertScheduler';
+import { showAlertNotification } from './services/alerts';
+import { systemTimeZone } from '@shared/recurrence';
 import { weatherLocations } from '@widgets/weather/main';
 import { newCard } from './state/cardFactory';
 import { createConfigRepository } from './state/configRepository';
@@ -78,11 +81,49 @@ async function start(): Promise<void> {
     }
   }
 
+  // Avisos com hora marcada (lembretes, fim de timer): funcionam mesmo com os cards ocultos.
+  // Criado antes dos dados (que o avisam a cada mudança); só começa em alerts.start().
+  const alertContext = () => ({ cards: state.cards, timeZone: systemTimeZone(), now: Date.now() });
+  const alerts = new AlertScheduler({
+    collect: () =>
+      widgetData.list().flatMap((domain) =>
+        domain.alerts
+          ? domain.alerts(widgetData.get(domain.id), alertContext()).map((alert) => ({
+              domain: domain.id,
+              alert,
+            }))
+          : [],
+      ),
+    fire: (domainId, key, firedAt) => {
+      const domain = widgetData.list().find((d) => d.id === domainId);
+      if (!domain?.fire) return;
+      const fire = domain.fire.bind(domain);
+      widgetData.update(domainId, (doc) => fire(doc, key, firedAt, alertContext()));
+      // Gravado na hora: se o app cair logo depois, o aviso não se repete.
+      void widgetData.flush();
+    },
+    notify: (alert, lateMs) => {
+      showAlertNotification(alert, lateMs, iconPath, () => openSettings(alert.cardId));
+      if (alert.sound) playAlertSound();
+    },
+  });
+
+  // Avisos atrasados disparam logo na abertura, antes de o host carregar: o som espera por ele.
+  function playAlertSound(): void {
+    if (host.isDestroyed()) return;
+    const contents = host.webContents;
+    if (contents.isLoading()) contents.once('did-finish-load', () => contents.send('alert:sound'));
+    else contents.send('alert:sound');
+  }
+
   // Conteúdo dos widgets (notas, tarefas...): um arquivo por domínio em data/.
   const widgetData = new WidgetDataService({
     domains: dataDomains,
     createRepo: (domain) => createDomainRepository(dataDir, domain),
-    onChange: (domain, doc) => broadcast('data:changed', domain, doc),
+    onChange: (domain, doc) => {
+      broadcast('data:changed', domain, doc);
+      alerts.reschedule();
+    },
   });
   await widgetData.init();
 
@@ -102,6 +143,7 @@ async function start(): Promise<void> {
   state.on('changed', () => {
     cards.sync();
     syncWeather();
+    alerts.reschedule();
     broadcast('state:changed', snapshot());
   });
 
@@ -224,11 +266,15 @@ async function start(): Promise<void> {
       broadcast('clock:refresh');
       weather.wake();
     }, 1500);
+    alerts.wake();
   };
   powerMonitor.on('resume', refreshDesktop);
   powerMonitor.on('unlock-screen', refreshDesktop);
   onTaskbarCreated(host, refreshDesktop);
-  onTimeChange(host, () => broadcast('clock:refresh'));
+  onTimeChange(host, () => {
+    broadcast('clock:refresh');
+    alerts.wake();
+  });
 
   applyShortcut();
   applyAutostart(state.settings.autostart);
@@ -249,6 +295,8 @@ async function start(): Promise<void> {
   // Aberto pelo usuário (menu Iniciar, instalador): mostra as configurações. No logon, só os cards.
   if (!launchedAtLogin()) openSettings();
 
+  alerts.start();
+
   app.on('second-instance', () => openSettings());
   app.on('window-all-closed', () => {
     // App de bandeja: continua rodando sem janelas visíveis.
@@ -259,6 +307,7 @@ async function start(): Promise<void> {
     if (flushed) return;
     event.preventDefault();
     weather.dispose();
+    alerts.stop();
     void Promise.allSettled([state.flush(), weather.flush(), widgetData.flush()]).finally(() => {
       flushed = true;
       app.quit();

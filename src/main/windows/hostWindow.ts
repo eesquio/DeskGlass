@@ -56,6 +56,8 @@ export function createHostWindow(
       preload: join(__dirname, '../preload/index.js'),
       backgroundThrottling: false,
       spellcheck: false,
+      // O sinal dos avisos toca no host, que nunca recebe clique.
+      autoplayPolicy: 'no-user-gesture-required',
     },
   });
 

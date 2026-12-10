@@ -75,6 +75,8 @@ export interface EventChannels {
   'settings:select-card': [id: string];
   'weather:changed': [entries: WeatherEntries];
   'data:changed': [domain: string, doc: unknown];
+  /** Um aviso com som disparou: o host toca o sinal (só ele, mesmo com os cards ocultos). */
+  'alert:sound': [];
 }
 
 export interface DeskglassApi {
@@ -123,4 +125,5 @@ export const EVENT_CHANNELS = [
   'settings:select-card',
   'weather:changed',
   'data:changed',
+  'alert:sound',
 ] as const satisfies readonly (keyof EventChannels)[];
