@@ -1,0 +1,258 @@
+/* Agenda do dia: lista e linha do tempo. */
+.ag {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-size: calc(var(--dg-font-scale, 1) * 14px);
+  line-height: 1.3;
+}
+
+.ag__head {
+  display: flex;
+  align-items: center;
+  gap: 0.15em;
+  padding: 0.55em 0.55em 0.3em 0.45em;
+}
+
+.ag__day {
+  min-width: 4.6em;
+  font-family: var(--dg-font-display);
+  font-size: 1.12em;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ag__spacer {
+  flex: 1;
+}
+
+.ag__today {
+  padding: 0.15em 0.6em;
+  border: 1px solid var(--dg-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--dg-text);
+  font: inherit;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+
+.ag__today:hover {
+  background: var(--dg-fill);
+}
+
+.ag__scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0.1em 0.45em 0.5em;
+}
+
+.ag__empty {
+  margin: 0.6em 0.5em;
+  color: var(--dg-muted);
+}
+
+/* ---------- Lista ---------- */
+.ag__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ag__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75em;
+  width: 100%;
+  padding: 0.4em 0.5em;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.ag__item,
+button.ag__block,
+button.ag__chip {
+  cursor: pointer;
+}
+
+button.ag__item:hover,
+button.ag__item:focus-visible {
+  background: var(--dg-fill);
+  outline: none;
+}
+
+.ag__time {
+  flex: none;
+  width: 6.4em;
+  color: var(--dg-muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ag__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ag__title {
+  overflow-wrap: anywhere;
+}
+
+.ag__place {
+  color: var(--dg-muted);
+  font-size: 0.82em;
+}
+
+.ag__badge {
+  flex: none;
+  align-self: center;
+  padding: 0.05em 0.55em;
+  border-radius: 999px;
+  background: var(--dg-accent);
+  color: var(--dg-on-accent, #fff);
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+.ag__row.is-now .ag__item {
+  border-left-color: var(--dg-accent);
+  background: var(--dg-fill);
+}
+
+.ag__row.is-next .ag__title {
+  font-weight: 600;
+}
+
+.ag__row.is-past {
+  opacity: 0.5;
+}
+
+/* ---------- Linha do tempo ---------- */
+.ag__timeline-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ag__allday {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  padding: 0 0.6em 0.4em;
+}
+
+.ag__chip {
+  padding: 0.15em 0.65em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dg-fill);
+  color: inherit;
+  font: inherit;
+  font-size: 0.82em;
+}
+
+.ag__chip.is-past {
+  opacity: 0.5;
+}
+
+.ag__timeline {
+  --ag-axis: 2.6em;
+  position: relative;
+  /* Cabe no card, mas cada hora tem no mínimo 2,2em (rola se precisar). */
+  height: max(100%, calc(var(--ag-hours) * 2.2em));
+  min-height: 100%;
+  margin: 0.5em 0.2em 0.6em 0;
+}
+
+.ag__hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--dg-line);
+}
+
+.ag__hour span {
+  position: absolute;
+  top: -0.6em;
+  left: 0;
+  width: 2.2em;
+  padding-right: 0.3em;
+  color: var(--dg-muted);
+  font-size: 0.72em;
+  line-height: 1.2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+}
+
+.ag__block {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 1.4em;
+  padding: 0.2em 0.45em;
+  border: 0;
+  border-left: 3px solid var(--dg-accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--dg-accent) 22%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85em;
+  text-align: left;
+  overflow: hidden;
+}
+
+.ag__block:hover,
+.ag__block:focus-visible {
+  background: color-mix(in srgb, var(--dg-accent) 32%, transparent);
+  outline: none;
+}
+
+.ag__block.is-past {
+  opacity: 0.5;
+}
+
+.ag__block-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ag__block-meta {
+  color: var(--dg-muted);
+  font-size: 0.85em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ag__now {
+  position: absolute;
+  left: var(--ag-axis);
+  right: 0;
+  height: 0;
+  border-top: 2px solid var(--dg-accent);
+  pointer-events: none;
+}
+
+.ag__now::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dg-accent);
+}
