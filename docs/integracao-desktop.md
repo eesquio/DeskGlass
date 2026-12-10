@@ -70,10 +70,11 @@ por que a abordagem foi escolhida e como ela foi testada. Código: `src/main/des
 Todos os cards são janelas filhas abertas pelo host oculto com `window.open('about:blank', 'card:<id>')`
 e compartilham o mesmo processo de renderização. Medição (build de produção, Windows 11 26300):
 
-| Cards | Processos | Working set total | Memória privada total | CPU (10 relógios por segundo) |
-| ----- | --------- | ----------------- | --------------------- | ----------------------------- |
-| 3     | 4         | 330 MB            | 176 MB                | —                             |
-| 10    | 4         | 336 MB            | 182 MB                | ~0,16% de um núcleo           |
+| Cards                                        | Processos | Working set total | Memória privada total | CPU (10 relógios por segundo) |
+| -------------------------------------------- | --------- | ----------------- | --------------------- | ----------------------------- |
+| 3                                            | 4         | 330 MB            | 176 MB                | —                             |
+| 10                                           | 4         | 336 MB            | 182 MB                | ~0,16% de um núcleo           |
+| 2 + configurações abertas (0.1.0 empacotado) | 5         | 429 MB            | 246 MB                | —                             |
 
 Com um processo por card seriam ~10 processos de renderização a mais (~40–60 MB cada).
 
