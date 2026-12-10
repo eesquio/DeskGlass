@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assignMonitorKeys,
   clampRect,
+  initialRect,
   placementFromRect,
   resolvePlacement,
   topologyKey,
@@ -188,5 +189,26 @@ describe('clampRect', () => {
       width: 301,
       height: 200,
     });
+  });
+});
+
+describe('initialRect', () => {
+  const display = assignMonitorKeys([dell()])[0]!;
+
+  it('centraliza o primeiro card na área de trabalho', () => {
+    expect(initialRect(display, { width: 300, height: 200 }, 0)).toEqual({
+      x: 1130,
+      y: 600,
+      width: 300,
+      height: 200,
+    });
+  });
+
+  it('desloca cards seguintes em cascata para não empilhar exatamente', () => {
+    expect(initialRect(display, { width: 300, height: 200 }, 2)).toMatchObject({ x: 1178, y: 648 });
+  });
+
+  it('a cascata recomeça a cada 8 cards', () => {
+    expect(initialRect(display, { width: 300, height: 200 }, 8)).toMatchObject({ x: 1130, y: 600 });
   });
 });

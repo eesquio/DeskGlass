@@ -1,0 +1,74 @@
+import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import { z } from 'zod';
+import { cardPatchSchema } from '@shared/cards';
+import { settingsSchema } from '@shared/config';
+import type { InvokeChannels, SendChannels } from '@shared/ipc';
+
+const cardId = z.string().min(1).max(100);
+
+/** Validação dos argumentos de cada canal (tudo que vem do renderer é tratado como não confiável). */
+const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K]['args']> } = {
+  'state:get': z.tuple([]),
+  'cards:add': z.tuple([z.string().min(1).max(100)]),
+  'cards:update': z.tuple([cardId, cardPatchSchema]) as z.ZodType<
+    InvokeChannels['cards:update']['args']
+  >,
+  'cards:remove': z.tuple([cardId]),
+  'settings:update': z.tuple([settingsSchema.partial().strict()]) as z.ZodType<
+    InvokeChannels['settings:update']['args']
+  >,
+  'ui:set-edit-mode': z.tuple([z.boolean()]),
+  'ui:open-settings': z.union([z.tuple([]), z.tuple([cardId])]) as z.ZodType<
+    InvokeChannels['ui:open-settings']['args']
+  >,
+  'app:open-data-folder': z.tuple([]),
+};
+
+const sendSchemas: { [K in keyof SendChannels]: z.ZodType<SendChannels[K]> } = {
+  'card:ready': z.tuple([cardId]),
+  'card:interactive': z.tuple([cardId, z.boolean()]),
+  'card:resize': z.tuple([
+    cardId,
+    z.enum(['start', 'move', 'end']),
+    z.number().finite(),
+    z.number().finite(),
+  ]),
+};
+
+export type InvokeHandlers = {
+  [K in keyof InvokeChannels]: (
+    event: IpcMainInvokeEvent,
+    ...args: InvokeChannels[K]['args']
+  ) => InvokeChannels[K]['result'] | Promise<InvokeChannels[K]['result']>;
+};
+
+export type SendHandlers = {
+  [K in keyof SendChannels]: (event: IpcMainEvent, ...args: SendChannels[K]) => void;
+};
+
+/**
+ * Registra os handlers. `isTrusted` confere se o remetente é uma janela do próprio app.
+ */
+export function registerIpc(
+  invoke: InvokeHandlers,
+  send: SendHandlers,
+  isTrusted: (event: IpcMainEvent | IpcMainInvokeEvent) => boolean,
+): void {
+  for (const channel of Object.keys(invokeSchemas) as (keyof InvokeChannels)[]) {
+    ipcMain.handle(channel, (event, ...raw: unknown[]) => {
+      if (!isTrusted(event)) throw new Error('Remetente IPC não autorizado');
+      const args = invokeSchemas[channel].parse(raw);
+      const handler = invoke[channel] as (e: IpcMainInvokeEvent, ...a: unknown[]) => unknown;
+      return handler(event, ...(args as unknown[]));
+    });
+  }
+  for (const channel of Object.keys(sendSchemas) as (keyof SendChannels)[]) {
+    ipcMain.on(channel, (event, ...raw: unknown[]) => {
+      if (!isTrusted(event)) return;
+      const parsed = sendSchemas[channel].safeParse(raw);
+      if (!parsed.success) return;
+      const handler = send[channel] as (e: IpcMainEvent, ...a: unknown[]) => void;
+      handler(event, ...(parsed.data as unknown[]));
+    });
+  }
+}

@@ -1,4 +1,4 @@
-import type { DisplayInfo, Placement, RawDisplay, Rect, SizeLimits } from './types';
+import type { DisplayInfo, Placement, RawDisplay, Rect, Size, SizeLimits } from './types';
 
 /**
  * Posicionamento dos cards por monitor (lógica pura, sem Electron).
@@ -184,4 +184,19 @@ export function resolvePlacement(
         height: limits.default.height,
       };
   return { rect: clampRect(rect, area, limits), monitorKey: primary.key, source: 'fallback' };
+}
+
+const CASCADE_STEP = 24;
+const CASCADE_LENGTH = 8;
+
+/** Posição de um card novo: centro da área de trabalho, em cascata a cada card adicionado. */
+export function initialRect(display: DisplayInfo, size: Size, index: number): Rect {
+  const area = display.workArea;
+  const offset = (index % CASCADE_LENGTH) * CASCADE_STEP;
+  return {
+    x: Math.round(area.x + (area.width - size.width) / 2 + offset),
+    y: Math.round(area.y + (area.height - size.height) / 2 + offset),
+    width: size.width,
+    height: size.height,
+  };
 }

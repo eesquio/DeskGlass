@@ -3,7 +3,7 @@
   "compilerOptions": {
     "composite": true,
     "lib": ["ES2023"],
-    "types": ["node", "electron-vite/node"]
+    "types": ["node", "electron-vite/node", "vite/client"]
   },
   "include": [
     "src/main/**/*",
@@ -12,6 +12,7 @@
     "src/widgets/*/manifest.ts",
     "src/widgets/manifest.ts",
     "src/widgets/manifests.ts",
+    "src/widgets/config.ts",
     "electron.vite.config.ts",
     "vitest.config.mts"
   ]

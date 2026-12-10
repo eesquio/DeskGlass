@@ -1,7 +1,7 @@
-export {};
+import type { DeskglassApi } from '@shared/ipc';
 
 declare global {
   interface Window {
-    deskglass: { version: string; cardReady(cardId: string): void };
+    deskglass: DeskglassApi;
   }
 }

@@ -1,0 +1,144 @@
+import { useEffect, useRef, type PointerEvent } from 'react';
+import type { CardInstance } from '@shared/config';
+import { getManifest } from '@widgets/manifests';
+import { useCardContext } from '@ui/CardContext';
+import { CloseIcon, GearIcon, LockIcon, MoveIcon, UnlockIcon } from '@ui/icons';
+import { useWindowSize } from '@ui/useWindowSize';
+import { WidgetView } from '@ui/WidgetView';
+
+const api = window.deskglass;
+
+/** Fora do modo de edição o card deixa o clique passar, exceto sobre `[data-interactive]`. */
+function useInteractiveTracking(cardId: string, enabled: boolean): void {
+  const { doc } = useCardContext();
+  useEffect(() => {
+    if (!enabled) return;
+    let current = false;
+    const update = (on: boolean) => {
+      if (on === current) return;
+      current = on;
+      api.send('card:interactive', cardId, on);
+    };
+    // O alvo é um Element de outro documento: `instanceof` não funciona entre janelas.
+    const onMove = (e: MouseEvent) =>
+      update(Boolean((e.target as Element | null)?.closest?.('[data-interactive]')));
+    const onLeave = () => update(false);
+    doc.addEventListener('mousemove', onMove);
+    doc.documentElement.addEventListener('mouseleave', onLeave);
+    return () => {
+      doc.removeEventListener('mousemove', onMove);
+      doc.documentElement.removeEventListener('mouseleave', onLeave);
+      update(false);
+    };
+  }, [cardId, enabled, doc]);
+}
+
+function ResizeGrip({ cardId }: { cardId: string }) {
+  const { win } = useCardContext();
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const delta = useRef({ dx: 0, dy: 0 });
+  const frame = useRef(0);
+
+  const flush = () => {
+    frame.current = 0;
+    api.send('card:resize', cardId, 'move', delta.current.dx, delta.current.dy);
+  };
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    start.current = { x: e.screenX, y: e.screenY };
+    delta.current = { dx: 0, dy: 0 };
+    api.send('card:resize', cardId, 'start', 0, 0);
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!start.current) return;
+    delta.current = { dx: e.screenX - start.current.x, dy: e.screenY - start.current.y };
+    if (!frame.current) frame.current = win.requestAnimationFrame(flush);
+  };
+  const onPointerUp = () => {
+    if (!start.current) return;
+    if (frame.current) win.cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    start.current = null;
+    api.send('card:resize', cardId, 'end', delta.current.dx, delta.current.dy);
+  };
+
+  return (
+    <div
+      className="dg-resize-grip"
+      title="Redimensionar"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+    />
+  );
+}
+
+function EditBar({ card }: { card: CardInstance }) {
+  const name = getManifest(card.widgetType)?.name ?? card.widgetType;
+  return (
+    <div className="dg-editbar">
+      <div className={`dg-editbar__title${card.locked ? '' : ' dg-drag'}`}>
+        <MoveIcon width={13} height={13} />
+        <span>{card.locked ? `${name} · travado` : name}</span>
+      </div>
+      <button
+        className={`dg-iconbtn${card.locked ? ' is-active' : ''}`}
+        title={card.locked ? 'Destravar posição e tamanho' : 'Travar posição e tamanho'}
+        onClick={() => void api.invoke('cards:update', card.id, { locked: !card.locked })}
+      >
+        {card.locked ? <LockIcon /> : <UnlockIcon />}
+      </button>
+      <button
+        className="dg-iconbtn"
+        title="Configurar"
+        onClick={() => void api.invoke('ui:open-settings', card.id)}
+      >
+        <GearIcon />
+      </button>
+      <button
+        className="dg-iconbtn is-danger"
+        title="Remover card"
+        onClick={() => void api.invoke('cards:remove', card.id)}
+      >
+        <CloseIcon />
+      </button>
+    </div>
+  );
+}
+
+export function CardFrame({ card, editMode }: { card: CardInstance; editMode: boolean }) {
+  const { win } = useCardContext();
+  const size = useWindowSize(win);
+
+  useEffect(() => {
+    api.send('card:ready', card.id);
+  }, [card.id]);
+
+  useInteractiveTracking(card.id, !editMode);
+
+  const classes = [
+    'dg-card',
+    `dg-theme-${card.appearance.themeId}`,
+    editMode && 'is-editing',
+    card.locked && 'is-locked',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div className={classes}>
+      <div className="dg-card__content">
+        <WidgetView
+          widgetType={card.widgetType}
+          layout={card.layout}
+          config={card.config}
+          size={size}
+        />
+      </div>
+      {editMode && <EditBar card={card} />}
+      {editMode && !card.locked && <ResizeGrip cardId={card.id} />}
+    </div>
+  );
+}

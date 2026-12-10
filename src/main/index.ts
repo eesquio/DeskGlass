@@ -1,60 +1,197 @@
-import { app, ipcMain, screen, type BrowserWindow } from 'electron';
-import {
-  attachToDesktop,
-  describeAttachment,
-  onTaskbarCreated,
-  pushToBottom,
-} from './desktop/desktopIntegration';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { app, dialog, powerMonitor, shell, type WebContents } from 'electron';
+import { applyCardPatch } from '@shared/cards';
+import type { AppSettings } from '@shared/config';
+import type { AppSnapshot, EventChannels } from '@shared/ipc';
+import { getManifest } from '@widgets/manifests';
+import iconPath from '../../resources/icon.ico?asset';
+import { applyAutostart, launchedAtLogin } from './app/autostart';
+import { registerEditShortcut } from './app/shortcuts';
+import { createTray } from './app/tray';
+import { onTaskbarCreated } from './desktop/desktopIntegration';
+import { DisplayService } from './displays/displayService';
+import { registerIpc } from './ipc';
+import { AppState } from './state/appState';
+import { newCard } from './state/cardFactory';
+import { createConfigRepository } from './state/configRepository';
+import { CardManager } from './windows/cardManager';
 import { createHostWindow } from './windows/hostWindow';
+import { getSettingsWindow, openSettingsWindow } from './windows/settingsWindow';
 
-// Spike da Tarefa 4: DESKGLASS_SPIKE=<n> abre n cards de teste.
-const spikeCount = Number(process.env['DESKGLASS_SPIKE'] ?? '2');
-const cards = new Map<string, BrowserWindow>();
-const pending = new Map<string, BrowserWindow>();
+const WM_TIMECHANGE = 0x001e;
 
-function placeSpikeCard(id: string, win: BrowserWindow): void {
-  const index = Number(id.replace('spike-', ''));
-  const area = screen.getPrimaryDisplay().workArea;
-  const col = index % 5;
-  const row = Math.floor(index / 5);
-  win.setBounds({
-    x: area.x + 80 + col * 330,
-    y: area.y + 80 + row * 210,
-    width: 300,
-    height: 180,
-  });
-  attachToDesktop(win);
-  win.showInactive();
-  pushToBottom(win);
-  cards.set(id, win);
-  console.log(`[spike] card ${id}`, describeAttachment(win));
+// Em desenvolvimento os dados ficam separados dos da versão instalada.
+if (!app.isPackaged) app.setPath('userData', join(app.getPath('appData'), 'DeskGlass-dev'));
+app.setAppUserModelId('com.deskglass.app');
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  void app.whenReady().then(start);
 }
 
-function logMetrics(): void {
-  const metrics = app.getAppMetrics();
-  const totalMb = metrics.reduce((sum, m) => sum + m.memory.workingSetSize, 0) / 1024;
-  const privateMb = metrics.reduce((sum, m) => sum + (m.memory.privateBytes ?? 0), 0) / 1024;
-  console.log(
-    `[spike] ${cards.size} cards · ${metrics.length} processos · working set ${totalMb.toFixed(0)} MB · privado ${privateMb.toFixed(0)} MB`,
-  );
-  for (const m of metrics) {
-    console.log(`[spike]   ${m.type.padEnd(10)} ${(m.memory.workingSetSize / 1024).toFixed(0)} MB`);
+async function start(): Promise<void> {
+  const dataDir = app.getPath('userData');
+  const firstRun = !existsSync(join(dataDir, 'config.json'));
+  const repo = createConfigRepository(dataDir);
+  const state = new AppState(repo, await repo.load());
+  const displays = new DisplayService();
+  const cards = new CardManager(state, displays);
+  let shortcutRegistered = true;
+
+  const snapshot = (): AppSnapshot => ({
+    settings: state.settings,
+    cards: [...state.cards],
+    editMode: state.editMode,
+    readOnly: state.readOnly,
+    dataPath: dataDir,
+    shortcutRegistered,
+    version: app.getVersion(),
+  });
+
+  const host = createHostWindow((id, win) => cards.adopt(id, win));
+
+  function broadcast<K extends keyof EventChannels>(channel: K, ...args: EventChannels[K]): void {
+    for (const win of [host, getSettingsWindow()]) {
+      if (win && !win.isDestroyed()) win.webContents.send(channel, ...args);
+    }
   }
-}
 
-void app.whenReady().then(() => {
-  // O card só é posicionado e mostrado depois que o host avisa que ele já renderizou.
-  ipcMain.on('card:ready', (_event, id: string) => {
-    const win = pending.get(id);
-    if (!win) return;
-    pending.delete(id);
-    placeSpikeCard(id, win);
+  state.on('changed', () => {
+    cards.sync();
+    broadcast('state:changed', snapshot());
   });
-  const host = createHostWindow((id, win) => pending.set(id, win), `?spike=${spikeCount}`);
-  onTaskbarCreated(host, () => {
-    console.log('[spike] TaskbarCreated: reanexando cards');
-    for (const win of cards.values()) attachToDesktop(win);
+
+  function addCard(widgetType: string): string {
+    const card = newCard(widgetType, state.cards.length, displays.current());
+    state.addCard(card);
+    return card.id;
+  }
+
+  async function confirmRemove(id: string): Promise<boolean> {
+    const card = state.card(id);
+    if (!card) return false;
+    const name = getManifest(card.widgetType)?.name ?? card.widgetType;
+    const { response } = await dialog.showMessageBox({
+      type: 'warning',
+      title: 'Remover card',
+      message: `Remover o card “${name}”?`,
+      detail: 'As configurações deste card serão apagadas. Esta ação não pode ser desfeita.',
+      buttons: ['Remover', 'Cancelar'],
+      defaultId: 1,
+      cancelId: 1,
+      noLink: true,
+    });
+    if (response !== 0) return false;
+    state.removeCard(id);
+    return true;
+  }
+
+  function openSettings(cardId?: string): void {
+    openSettingsWindow(iconPath, (win) => {
+      win.webContents.send('state:changed', snapshot());
+      if (cardId) win.webContents.send('settings:select-card', cardId);
+    });
+  }
+
+  function setEditMode(on: boolean): void {
+    // Entrar no modo de edição com os cards ocultos não faria sentido: mostra-os.
+    if (on && !state.settings.cardsVisible) state.updateSettings({ cardsVisible: true });
+    state.setEditMode(on);
+  }
+
+  function applyShortcut(): void {
+    shortcutRegistered = registerEditShortcut(state.settings.editShortcut, () =>
+      setEditMode(!state.editMode),
+    );
+  }
+
+  function updateSettings(patch: Partial<AppSettings>): void {
+    const before = state.settings;
+    state.updateSettings(patch);
+    if (patch.autostart !== undefined && patch.autostart !== before.autostart) {
+      applyAutostart(patch.autostart);
+    }
+    if (patch.editShortcut !== undefined && patch.editShortcut !== before.editShortcut) {
+      applyShortcut();
+      broadcast('state:changed', snapshot());
+    }
+  }
+
+  // Só o host (que também desenha os cards) e a janela de configurações falam IPC.
+  const isTrusted = (event: { sender: WebContents }) =>
+    event.sender === host.webContents || event.sender === getSettingsWindow()?.webContents;
+
+  registerIpc(
+    {
+      'state:get': () => snapshot(),
+      'cards:add': (_e, widgetType) => {
+        const id = addCard(widgetType);
+        setEditMode(true);
+        return id;
+      },
+      'cards:update': (_e, id, patch) => state.updateCard(id, (c) => applyCardPatch(c, patch)),
+      'cards:remove': (_e, id) => confirmRemove(id),
+      'settings:update': (_e, patch) => updateSettings(patch),
+      'ui:set-edit-mode': (_e, on) => setEditMode(on),
+      'ui:open-settings': (_e, cardId) => openSettings(cardId),
+      'app:open-data-folder': () => void shell.openPath(dataDir),
+    },
+    {
+      'card:ready': (_e, id) => cards.markReady(id),
+      'card:interactive': (_e, id, on) => cards.setInteractive(id, on),
+      'card:resize': (_e, id, phase, dx, dy) => cards.resize(id, phase, dx, dy),
+    },
+    isTrusted,
+  );
+
+  displays.start();
+  displays.on('changed', () => cards.relayoutAll());
+
+  const refreshDesktop = () => {
+    // Logo após o evento o Windows ainda está restaurando a sessão/área de trabalho.
+    setTimeout(() => {
+      cards.reattachAll();
+      cards.relayoutAll();
+      broadcast('clock:refresh');
+    }, 1500);
+  };
+  powerMonitor.on('resume', refreshDesktop);
+  powerMonitor.on('unlock-screen', refreshDesktop);
+  onTaskbarCreated(host, refreshDesktop);
+  host.hookWindowMessage(WM_TIMECHANGE, () => broadcast('clock:refresh'));
+
+  applyShortcut();
+  applyAutostart(state.settings.autostart);
+  createTray(iconPath, state, {
+    toggleVisible: () => updateSettings({ cardsVisible: !state.settings.cardsVisible }),
+    toggleEditMode: () => setEditMode(!state.editMode),
+    addWidget: (type) => {
+      addCard(type);
+      setEditMode(true);
+    },
+    openSettings: () => openSettings(),
+    quit: () => app.quit(),
   });
-  setTimeout(logMetrics, 10_000);
-});
-app.on('window-all-closed', () => app.quit());
+
+  if (firstRun && state.cards.length === 0) {
+    for (const type of ['clock', 'date']) if (getManifest(type)) addCard(type);
+  }
+  if (firstRun || (!launchedAtLogin() && process.argv.includes('--configuracoes'))) openSettings();
+
+  app.on('second-instance', () => openSettings());
+  app.on('window-all-closed', () => {
+    // App de bandeja: continua rodando sem janelas visíveis.
+  });
+
+  let flushed = false;
+  app.on('before-quit', (event) => {
+    if (flushed) return;
+    event.preventDefault();
+    void state.flush().finally(() => {
+      flushed = true;
+      app.quit();
+    });
+  });
+}

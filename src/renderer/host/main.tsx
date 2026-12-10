@@ -1,49 +1,86 @@
-import { useEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
+import type { CardInstance } from '@shared/config';
+import type { AppSnapshot } from '@shared/ipc';
+import { CardContext } from '@ui/CardContext';
+import '@ui/glass.css';
+import { ticker } from '@ui/useNow';
+import '@widgets/registry';
+import { CardFrame } from './CardFrame';
+import { installStyles } from './styles';
 
-// Spike da Tarefa 4: abre cards de teste em janelas filhas e desenha neles a partir daqui.
-const count = Number(new URLSearchParams(location.search).get('spike') ?? '0');
+/**
+ * Host oculto: abre uma janela filha (window.open) por card e desenha o card nela.
+ * Todas as janelas compartilham este processo de renderização.
+ */
 
-function SpikeCard({ index, win }: { index: number; win: Window }) {
-  const [now, setNow] = useState(() => new Date());
-  const [clicks, setClicks] = useState(0);
-  useEffect(() => window.deskglass.cardReady(`spike-${index}`), [index]);
-  useEffect(() => {
-    const id = win.setInterval(() => setNow(new Date()), 1000);
-    return () => win.clearInterval(id);
-  }, [win]);
-  return (
-    <div
-      onClick={() => setClicks((c) => c + 1)}
-      style={{
-        boxSizing: 'border-box',
-        height: '100vh',
-        borderRadius: 18,
-        padding: 18,
-        background: 'rgba(30, 40, 80, 0.45)',
-        border: '1px solid rgba(255,255,255,0.35)',
-        color: 'white',
-        fontFamily: 'Segoe UI Variable, Segoe UI, sans-serif',
-        userSelect: 'none',
-      }}
-    >
-      <div style={{ fontSize: 14, opacity: 0.8 }}>DeskGlass · card de teste {index}</div>
-      <div style={{ fontSize: 44, fontWeight: 600 }}>{now.toLocaleTimeString('pt-BR')}</div>
-      <div style={{ fontSize: 12, opacity: 0.8 }}>cliques: {clicks}</div>
-    </div>
-  );
+const api = window.deskglass;
+
+interface OpenCard {
+  win: Window;
+  root: Root;
+  dispose: () => void;
 }
 
-function openCard(index: number): void {
-  const child = window.open('about:blank', `card:spike-${index}`);
-  if (!child) throw new Error('window.open bloqueado');
-  child.document.title = `DeskGlass card spike-${index}`;
-  const style = child.document.createElement('style');
-  style.textContent = 'html,body{margin:0;background:transparent;overflow:hidden}';
-  child.document.head.appendChild(style);
-  const root = child.document.createElement('div');
-  child.document.body.appendChild(root);
-  createRoot(root).render(<SpikeCard index={index} win={child} />);
+const open = new Map<string, OpenCard>();
+let snapshot: AppSnapshot | null = null;
+
+function openCard(card: CardInstance): OpenCard | null {
+  const win = window.open('about:blank', `card:${card.id}`);
+  if (!win) {
+    console.error(`Não foi possível abrir a janela do card ${card.id}`);
+    return null;
+  }
+  const doc = win.document;
+  doc.title = `DeskGlass card ${card.id}`;
+  doc.documentElement.lang = 'pt-BR';
+  const dispose = installStyles(doc);
+  const container = doc.createElement('div');
+  container.id = 'dg-root';
+  doc.body.appendChild(container);
+  return { win, root: createRoot(container), dispose };
 }
 
-for (let i = 0; i < count; i++) openCard(i);
+function closeCard(id: string, entry: OpenCard): void {
+  entry.root.unmount();
+  entry.dispose();
+  if (!entry.win.closed) entry.win.close();
+  open.delete(id);
+}
+
+function reconcile(): void {
+  if (!snapshot) return;
+  const { cards, editMode, settings } = snapshot;
+  const ids = new Set(cards.map((c) => c.id));
+
+  for (const [id, entry] of open) {
+    if (!ids.has(id) || entry.win.closed) closeCard(id, entry);
+  }
+  for (const card of cards) {
+    let entry = open.get(card.id);
+    if (!entry) {
+      const created = openCard(card);
+      if (!created) continue;
+      entry = created;
+      open.set(card.id, entry);
+    }
+    entry.root.render(
+      <CardContext.Provider
+        value={{ win: entry.win, doc: entry.win.document, cardId: card.id, preview: false }}
+      >
+        <CardFrame card={card} editMode={editMode} />
+      </CardContext.Provider>,
+    );
+  }
+  // Cards ocultos não precisam de relógio rodando.
+  ticker.setPaused(!settings.cardsVisible);
+}
+
+api.on('state:changed', (next) => {
+  snapshot = next;
+  reconcile();
+});
+api.on('clock:refresh', () => ticker.refresh());
+void api.invoke('state:get').then((initial) => {
+  snapshot ??= initial;
+  reconcile();
+});

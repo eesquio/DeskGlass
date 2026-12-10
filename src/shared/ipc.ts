@@ -1,0 +1,78 @@
+import type { CardPatch } from './cards';
+import type { AppSettings, CardInstance } from './config';
+
+/** Estado que os renderers enxergam. */
+export interface AppSnapshot {
+  settings: AppSettings;
+  cards: CardInstance[];
+  editMode: boolean;
+  /** `config.json` veio de uma versão mais nova do app: nada é gravado. */
+  readOnly: boolean;
+  dataPath: string;
+  /** Falso quando o atalho global do modo de edição não pôde ser registrado. */
+  shortcutRegistered: boolean;
+  version: string;
+}
+
+/** Canais requisição/resposta (renderer → principal). */
+export interface InvokeChannels {
+  'state:get': { args: []; result: AppSnapshot };
+  'cards:add': { args: [widgetType: string]; result: string };
+  'cards:update': { args: [id: string, patch: CardPatch]; result: void };
+  /** Pede confirmação ao usuário; retorna true se o card foi removido. */
+  'cards:remove': { args: [id: string]; result: boolean };
+  'settings:update': { args: [patch: Partial<AppSettings>]; result: void };
+  'ui:set-edit-mode': { args: [on: boolean]; result: void };
+  'ui:open-settings': { args: [cardId?: string]; result: void };
+  'app:open-data-folder': { args: []; result: void };
+}
+
+/** Canais só de ida (renderer → principal). */
+export interface SendChannels {
+  'card:ready': [id: string];
+  'card:interactive': [id: string, on: boolean];
+  'card:resize': [id: string, phase: 'start' | 'move' | 'end', dx: number, dy: number];
+}
+
+/** Eventos (principal → renderer). */
+export interface EventChannels {
+  'state:changed': [snapshot: AppSnapshot];
+  /** Retomou da suspensão, desbloqueou ou o horário mudou: relógios devem se atualizar. */
+  'clock:refresh': [];
+  'settings:select-card': [id: string];
+}
+
+export interface DeskglassApi {
+  invoke<K extends keyof InvokeChannels>(
+    channel: K,
+    ...args: InvokeChannels[K]['args']
+  ): Promise<InvokeChannels[K]['result']>;
+  send<K extends keyof SendChannels>(channel: K, ...args: SendChannels[K]): void;
+  on<K extends keyof EventChannels>(
+    channel: K,
+    listener: (...args: EventChannels[K]) => void,
+  ): () => void;
+}
+
+export const INVOKE_CHANNELS = [
+  'state:get',
+  'cards:add',
+  'cards:update',
+  'cards:remove',
+  'settings:update',
+  'ui:set-edit-mode',
+  'ui:open-settings',
+  'app:open-data-folder',
+] as const satisfies readonly (keyof InvokeChannels)[];
+
+export const SEND_CHANNELS = [
+  'card:ready',
+  'card:interactive',
+  'card:resize',
+] as const satisfies readonly (keyof SendChannels)[];
+
+export const EVENT_CHANNELS = [
+  'state:changed',
+  'clock:refresh',
+  'settings:select-card',
+] as const satisfies readonly (keyof EventChannels)[];

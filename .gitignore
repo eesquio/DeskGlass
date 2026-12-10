@@ -8,3 +8,6 @@ coverage/
 .vite/
 native/**/bin/
 native/**/obj/
+
+# Cache incremental do TypeScript
+*.tsbuildinfo
