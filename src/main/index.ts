@@ -67,7 +67,10 @@ async function start(): Promise<void> {
     version: app.getVersion(),
   });
 
-  const host = createHostWindow((id, win) => cards.adopt(id, win));
+  const host = createHostWindow(
+    (id, win) => cards.adopt(id, win),
+    (id) => getManifest(state.card(id)?.widgetType ?? '')?.needsKeyboard === true,
+  );
 
   function broadcast<K extends keyof EventChannels>(channel: K, ...args: EventChannels[K]): void {
     for (const win of [host, getSettingsWindow()]) {
@@ -195,6 +198,7 @@ async function start(): Promise<void> {
       'data:mutate': (_e, domain, op) => widgetData.mutate(domain, op),
       'clipboard:write-text': (_e, text) => clipboard.writeText(text),
       'clipboard:read-text': () => clipboard.readText(),
+      'ui:confirm': (e, r) => confirmAction(e.sender, r.title, r.message, r.detail, r.ok),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),
       'ui:open-settings': (_e, cardId) => openSettings(cardId),
       'app:open-data-folder': () => void shell.openPath(dataDir),

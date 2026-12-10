@@ -30,6 +30,14 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'data:mutate': z.tuple([z.string().min(1).max(40), z.unknown()]),
   'clipboard:write-text': z.tuple([z.string().max(1_000_000)]),
   'clipboard:read-text': z.tuple([]),
+  'ui:confirm': z.tuple([
+    z.object({
+      title: z.string().max(80),
+      message: z.string().max(300),
+      detail: z.string().max(600),
+      ok: z.string().min(1).max(30),
+    }),
+  ]),
   'ui:set-edit-mode': z.tuple([z.boolean()]),
   'ui:open-settings': z.union([z.tuple([]), z.tuple([cardId])]) as z.ZodType<
     InvokeChannels['ui:open-settings']['args']

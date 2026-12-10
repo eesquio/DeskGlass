@@ -19,6 +19,15 @@ export interface AppSnapshot {
   version: string;
 }
 
+/** Pedido de confirmação de uma ação destrutiva feita num widget (diálogo nativo). */
+export interface ConfirmRequest {
+  title: string;
+  message: string;
+  detail: string;
+  /** Rótulo do botão que confirma (ex.: "Apagar"). */
+  ok: string;
+}
+
 /** Canais requisição/resposta (renderer → principal). */
 export interface InvokeChannels {
   'state:get': { args: []; result: AppSnapshot };
@@ -44,6 +53,8 @@ export interface InvokeChannels {
   'data:mutate': { args: [domain: string, op: unknown]; result: unknown };
   'clipboard:write-text': { args: [text: string]; result: void };
   'clipboard:read-text': { args: []; result: string };
+  /** Diálogo de confirmação ("Cancelar" é o padrão); true se o usuário confirmou. */
+  'ui:confirm': { args: [request: ConfirmRequest]; result: boolean };
   'ui:set-edit-mode': { args: [on: boolean]; result: void };
   'ui:open-settings': { args: [cardId?: string]; result: void };
   'app:open-data-folder': { args: []; result: void };
@@ -94,6 +105,7 @@ export const INVOKE_CHANNELS = [
   'data:mutate',
   'clipboard:write-text',
   'clipboard:read-text',
+  'ui:confirm',
   'ui:set-edit-mode',
   'ui:open-settings',
   'app:open-data-folder',

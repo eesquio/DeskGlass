@@ -1,0 +1,65 @@
+/* Controles dentro dos cards (notas, tarefas, compras...). Seguem as cores do tema do card. */
+.dg-cbtn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.3em;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dg-cbtn:hover {
+  background: var(--dg-fill);
+  color: var(--dg-text);
+}
+
+.dg-cbtn:focus-visible {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: -2px;
+}
+
+.dg-cbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: transparent;
+}
+
+.dg-cbtn svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.dg-cinput {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.3em 0.55em;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--dg-fill);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  user-select: text;
+}
+
+.dg-cinput::placeholder {
+  color: var(--dg-muted);
+  opacity: 0.85;
+}
+
+.dg-cinput:focus {
+  border-color: color-mix(in srgb, var(--dg-accent) 70%, transparent);
+}
+
+/* Rolagem discreta, na cor do texto do card. */
+.dg-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dg-line) transparent;
+}

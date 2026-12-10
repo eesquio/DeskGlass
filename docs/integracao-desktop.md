@@ -56,6 +56,24 @@ por que a abordagem foi escolhida e como ela foi testada. Código: `src/main/des
   a posição na topologia de monitores atual (`placementFromRect`) e reenquadram o card na área visível.
 - **Card travado**: sem região de arraste e sem alça; trocar de modelo não muda o tamanho.
 
+## Teclado nos cards (Fase 3)
+
+- Só os cards de widgets que declaram `needsKeyboard` no manifesto (Bloco de notas, Tarefas,
+  Lista de compras) são criados com `focusable: true`; os demais continuam com
+  `WS_EX_NOACTIVATE` (`focusable: false`) e nunca recebem foco.
+- Clicar num campo de texto ativa o card (ele passa a receber o teclado), mas o estilo
+  `WS_EX_TOOLWINDOW` o mantém fora do Alt+Tab e o hook de `WM_WINDOWPOSCHANGING` o mantém atrás
+  das janelas dos programas: medido com `SetForegroundWindow` (o mesmo caminho de um clique), o
+  card virou a janela de primeiro plano e continuou abaixo de todas as janelas de programas; só
+  subiu dentro do grupo de cards (todos pertencem a `Progman`).
+- Fora do modo de edição, os campos levam `data-interactive`: o card só aceita o clique sobre
+  eles. Com o ponteiro fora do campo o card volta a deixar o clique passar, mas o foco do teclado
+  continua no campo.
+- O corretor ortográfico do Chromium fica desligado em todas as janelas (`spellcheck: false`):
+  ele baixaria dicionários da internet, e a única rede permitida é o Open-Meteo.
+- Copiar e colar pelos botões dos cards usam a área de transferência do processo principal
+  (`clipboard:write-text` / `clipboard:read-text`), que funciona mesmo com o card sem foco.
+
 ## Quando a integração é reaplicada
 
 | Evento                                             | Ação                                                         |

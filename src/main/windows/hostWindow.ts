@@ -4,8 +4,12 @@ import { join } from 'node:path';
 /** Prefixo do nome de quadro (`window.open(url, nome)`) que identifica um card. */
 export const CARD_FRAME_PREFIX = 'card:';
 
-/** Opções de toda janela de card (aplicadas pelo setWindowOpenHandler do host). */
-export function cardWindowOptions(): BrowserWindowConstructorOptions {
+/**
+ * Opções de toda janela de card (aplicadas pelo setWindowOpenHandler do host). Só cards de
+ * widgets com campos de texto (`needsKeyboard`) podem receber foco; mesmo assim continuam
+ * fora do Alt+Tab (WS_EX_TOOLWINDOW) e atrás das outras janelas (hook de Z-order).
+ */
+export function cardWindowOptions(focusable: boolean): BrowserWindowConstructorOptions {
   return {
     show: false,
     frame: false,
@@ -18,9 +22,10 @@ export function cardWindowOptions(): BrowserWindowConstructorOptions {
     maximizable: false,
     fullscreenable: false,
     skipTaskbar: true,
-    focusable: false,
+    focusable,
     roundedCorners: false,
-    webPreferences: { backgroundThrottling: false },
+    // Sem corretor ortográfico: ele baixaria dicionários da internet.
+    webPreferences: { backgroundThrottling: false, spellcheck: false },
   };
 }
 
@@ -39,6 +44,7 @@ export function rendererUrl(
  */
 export function createHostWindow(
   onCardWindow: (cardId: string, win: BrowserWindow) => void,
+  needsKeyboard: (cardId: string) => boolean,
   query = '',
 ): BrowserWindow {
   const host = new BrowserWindow({
@@ -49,12 +55,18 @@ export function createHostWindow(
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       backgroundThrottling: false,
+      spellcheck: false,
     },
   });
 
   host.webContents.setWindowOpenHandler(({ frameName }) =>
     frameName.startsWith(CARD_FRAME_PREFIX)
-      ? { action: 'allow', overrideBrowserWindowOptions: cardWindowOptions() }
+      ? {
+          action: 'allow',
+          overrideBrowserWindowOptions: cardWindowOptions(
+            needsKeyboard(frameName.slice(CARD_FRAME_PREFIX.length)),
+          ),
+        }
       : { action: 'deny' },
   );
   host.webContents.on('did-create-window', (win, details) => {

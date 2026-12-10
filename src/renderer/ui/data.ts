@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { ConfirmRequest } from '@shared/ipc';
 
 /**
  * Conteúdo dos widgets (notas, tarefas...) guardado pelo processo principal. Widgets leem com
@@ -73,6 +74,11 @@ export function mutateWidgetData(domain: string, op: unknown): Promise<boolean> 
       return false;
     },
   );
+}
+
+/** Pede confirmação com um diálogo do Windows ("Cancelar" é o padrão). */
+export function confirmDialog(request: ConfirmRequest): Promise<boolean> {
+  return api.invoke('ui:confirm', request);
 }
 
 /** Copia texto pela área de transferência do sistema (funciona sem foco na janela). */

@@ -28,7 +28,8 @@ export function openSettingsWindow(icon: string, onReady?: (win: BrowserWindow) 
     icon,
     backgroundColor: '#14161c',
     autoHideMenuBar: true,
-    webPreferences: { preload: join(__dirname, '../preload/index.js') },
+    // Sem corretor ortográfico: ele baixaria dicionários da internet.
+    webPreferences: { preload: join(__dirname, '../preload/index.js'), spellcheck: false },
   });
   settings = win;
   win.removeMenu();
