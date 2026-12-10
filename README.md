@@ -4,12 +4,21 @@ Widgets em cards de vidro na área de trabalho do Windows 11. Os cards ficam atr
 continuam visíveis com Win+D, guardam posição e tamanho por monitor e não atrapalham o clique
 nos ícones da área de trabalho.
 
-Versão atual: **0.1.0** (Fase 1 de 6). Veja o [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.2.0** (Fase 2 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## O que já funciona
 
 - Widgets **Hora** (digital, analógico, grande minimalista, flip; 12/24 h; segundos) e
   **Data** (dia e semana, dia da semana, data completa, calendário mensal com número da semana).
+- **Relógio mundial**: hora local e de até duas cidades, com diferença de horário, "amanhã" e
+  "ontem" e indicação de dia ou noite. Modelos lista, colunas e analógicos.
+- **Clima** pelo Open-Meteo: temperatura atual, previsão de 5 dias, nascer e pôr do sol e fase da
+  lua, em °C ou °F. Sem internet, mostra o último dado com o aviso "Sem conexão. Dados de HH:MM".
+- **Aparência** por card: cor e opacidade do fundo, desfoque do Windows (Vidro ou Acrílico), cor
+  do texto e de destaque, cantos, borda, sombra ou brilho, fonte e tamanho do texto, com
+  pré-visualização ao vivo de cada modelo.
+- **Temas** prontos (Vidro fosco, Escuro, Claro, Neon, Minimalista) e temas próprios: salve os
+  ajustes de um card como tema, renomeie, apague (com confirmação) e aplique a todos os cards.
 - **Modo de edição** pelo atalho `Ctrl+Alt+Shift+E` (configurável), pela bandeja ou pelas
   configurações: arrastar, redimensionar, travar, configurar e remover cada card.
 - Posição e tamanho **por monitor**: ao desconectar um monitor os cards vão para a área visível; ao
@@ -20,7 +29,7 @@ Versão atual: **0.1.0** (Fase 1 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## Instalação
 
-Execute `DeskGlass-Setup-0.1.0.exe`. A instalação é por usuário (não pede administrador) e cria um
+Execute `DeskGlass-Setup-0.2.0.exe`. A instalação é por usuário (não pede administrador) e cria um
 atalho no menu Iniciar. O instalador ainda não é assinado digitalmente; o Windows SmartScreen pode
 pedir confirmação ("Mais informações" → "Executar assim mesmo").
 
@@ -28,12 +37,16 @@ Para desinstalar: Configurações do Windows → Aplicativos → DeskGlass. Seus
 
 ## Seus dados
 
-- Ficam em `%APPDATA%\DeskGlass\` (`config.json` e a pasta `backups\`).
+- Ficam em `%APPDATA%\DeskGlass\`: `config.json` (cards, temas e configurações), a pasta
+  `backups\` e `data\weather-cache.json` (último clima de cada cidade, para abrir sem internet).
+- Ao atualizar da 0.1.0, o `config.json` é convertido sozinho para o novo formato, sem perder cards
+  nem posições; a versão anterior fica guardada em `backups\`.
 - Toda gravação é atômica (arquivo temporário + troca) e há cópias de segurança automáticas.
   Se o arquivo for corrompido (ex.: queda de energia), o app carrega a cópia mais recente e guarda
   o arquivo ruim renomeado como `config.corrompido-<data>.json`.
-- Nada é enviado para a internet e não há telemetria. A partir da Fase 2, o widget Clima consultará
-  apenas o Open-Meteo.
+- Não há telemetria. As únicas chamadas de rede vão para o Open-Meteo, feitas pelo processo
+  principal: a busca de cidades envia o nome digitado e o clima envia as coordenadas da cidade
+  escolhida. Nenhum outro endereço é aceito pelo app.
 
 ## Desenvolvimento
 

@@ -69,4 +69,5 @@ Antes de encerrar uma fase: também `npm run dist` e o checklist manual de `docs
 ## Dados do usuário
 
 - Pasta: `%APPDATA%\DeskGlass\` (`app.getPath('userData')`). Em desenvolvimento: `%APPDATA%\DeskGlass-dev\`.
-- `config.json` (configurações e cards), `backups/` (rotativos). Fases seguintes: `data/*.json` por domínio.
+- `config.json` (configurações, cards e temas), `backups/` (rotativos), `data/*.json` por domínio
+  (`data/weather-cache.json`: último clima de cada cidade). Todos com `schemaVersion`.

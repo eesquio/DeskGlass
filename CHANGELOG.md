@@ -4,6 +4,44 @@ Todas as mudanças relevantes do DeskGlass. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [semântico](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] - 2026-12-10
+
+Fase 2: personalização visual completa, Relógio mundial e Clima.
+
+### Adicionado
+
+- Aparência por card: cor e opacidade do fundo, desfoque do Windows (Nenhum, Vidro ou Acrílico),
+  cor do texto e de destaque, cantos, espessura e cor da borda, sombra (suave, forte) ou brilho,
+  fonte (sistema, geométrica, serifada, monoespaçada, manuscrita) e tamanho do texto. Cada ajuste
+  mostra o que mudou em relação ao tema e pode voltar ao tema com um clique.
+- Temas prontos: Vidro fosco, Escuro, Claro, Neon e Minimalista, com miniaturas ao vivo.
+- Temas próprios: salvar os ajustes de um card como tema, renomear e apagar (com confirmação; os
+  cards que o usavam voltam ao Vidro fosco mantendo os próprios ajustes).
+- "Usar em todos os cards" (com confirmação), que também define o tema dos cards novos.
+- Página Temas nas configurações, com os temas prontos, os seus e quantos cards usam cada um.
+- Widget Relógio mundial: hora local e de até duas cidades, nome escolhido pelo usuário,
+  diferença de horário, "amanhã"/"ontem", dia ou noite pelo nascer e pôr do sol (ou 6h–18h sem
+  coordenadas); modelos lista, colunas e analógicos; 12/24 h.
+- Widget Clima (Open-Meteo, sem chave): temperatura atual e sensação, umidade, vento, chance de
+  chuva, previsão de 5 dias, nascer e pôr do sol e fase da lua; modelos agora, detalhado, previsão e
+  completo; °C ou °F.
+- Busca de cidades pelo nome (geocoding do Open-Meteo); sem conexão, o Relógio mundial permite
+  escolher pelo fuso horário.
+- Clima com cache local: abre sem internet com o último dado e o aviso "Sem conexão. Dados de
+  HH:MM"; atualiza a cada 30 minutos, uma vez por cidade, e pausa com os cards ocultos.
+
+### Alterado
+
+- `config.json` passa para `schemaVersion` 2 (ajustes por card, temas próprios, tema padrão);
+  arquivos da 0.1.0 são migrados automaticamente.
+- Com desfoque, os cantos do card são retos, pequenos (4 px) ou arredondados (8 px): é o que o
+  Windows 11 consegue recortar sem deixar pontas desfocadas. Sem desfoque o raio é livre.
+
+### Segurança e privacidade
+
+- Toda chamada de rede passa por um único ponto no processo principal que só aceita HTTPS para
+  `api.open-meteo.com` e `geocoding-api.open-meteo.com`.
+
 ## [0.1.0] - 2026-12-10
 
 Fase 1: base do app e os primeiros widgets.

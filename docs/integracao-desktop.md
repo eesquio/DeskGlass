@@ -105,6 +105,7 @@ e compartilham o mesmo processo de renderização. Medição (build de produçã
 | 3                                            | 4         | 330 MB            | 176 MB                | —                             |
 | 10                                           | 4         | 336 MB            | 182 MB                | ~0,16% de um núcleo           |
 | 2 + configurações abertas (0.1.0 empacotado) | 5         | 429 MB            | 246 MB                | —                             |
+| 2 + configurações abertas (0.2.0 empacotado) | 5         | 466 MB            | 281 MB                | —                             |
 
 Com um processo por card seriam ~10 processos de renderização a mais (~40–60 MB cada).
 
