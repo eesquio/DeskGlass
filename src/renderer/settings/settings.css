@@ -1,0 +1,537 @@
+/*
+ * Janela de configurações. Tudo é grafite e quieto; o único elemento marcante é o "palco":
+ * o gradiente do ícone, onde os widgets aparecem como vidro sobre um papel de parede.
+ */
+:root {
+  --s-bg: #15171d;
+  --s-side: #111318;
+  --s-surface: #1d2029;
+  --s-surface-2: #262a35;
+  --s-line: #2c303c;
+  --s-track: #3a3f4d;
+  --s-text: #eceef4;
+  --s-muted: #9aa1b2;
+  --s-accent: #7b8cff;
+  --s-on-accent: #10132a;
+  --s-focus: #b9c3ff;
+  --s-danger: #ff8a8a;
+  --s-warn: #ffc36b;
+  --s-stage:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.16), transparent 55%),
+    linear-gradient(135deg, #2b4fd6 0%, #4a46d6 48%, #6a3fd0 100%);
+
+  color-scheme: dark;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--s-text);
+  background: var(--s-bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--s-focus);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background: var(--s-track) padding-box;
+}
+
+kbd {
+  font: inherit;
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--s-track);
+  color: var(--s-text);
+  white-space: nowrap;
+}
+
+/* ---------- Estrutura ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  height: 100vh;
+}
+
+.content {
+  overflow-y: auto;
+  padding: 28px 40px 48px;
+}
+
+/* ---------- Barra lateral ---------- */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 18px 12px 14px;
+  background: var(--s-side);
+  border-right: 1px solid var(--s-line);
+}
+
+.side__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 10px 18px;
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.side__item,
+.side__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.side__item:hover,
+.side__card:hover {
+  background: var(--s-surface);
+}
+
+/* Indicador da seção atual, como no app Configurações do Windows 11. */
+.side__item[aria-current='page'],
+.side__card[aria-current='page'] {
+  background: var(--s-surface-2);
+}
+
+.side__item[aria-current='page']::before,
+.side__card[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--s-accent);
+}
+
+.side__group {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  margin: 14px 0 10px;
+}
+
+.side__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--s-muted);
+}
+
+.side__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--s-surface-2);
+  font-weight: 500;
+  text-align: center;
+}
+
+.side__empty {
+  padding: 4px 12px;
+  font-size: 12.5px;
+  color: var(--s-muted);
+}
+
+.side__cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.side__card {
+  gap: 10px;
+}
+
+.side__card-icon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+}
+
+.side__card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.side__card-text small {
+  font-size: 12px;
+  color: var(--s-muted);
+}
+
+.side__lock {
+  font-size: 11.5px;
+  color: var(--s-warn);
+}
+
+.side__footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--s-line);
+}
+
+.edit-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--s-line);
+  border-radius: 10px;
+  background: var(--s-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.edit-switch:hover {
+  background: var(--s-surface-2);
+}
+
+.edit-switch[aria-pressed='true'] {
+  border-color: var(--s-accent);
+  background: rgba(123, 140, 255, 0.14);
+}
+
+.edit-switch__label {
+  font-weight: 600;
+}
+
+/* ---------- Páginas ---------- */
+.page {
+  max-width: 920px;
+}
+
+.page__head {
+  margin-bottom: 22px;
+}
+
+.page__head h1 {
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.page__head p {
+  max-width: 62ch;
+  margin-top: 6px;
+  color: var(--s-muted);
+}
+
+.page__head--row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page__actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.page__section {
+  margin: 30px 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.page__text {
+  max-width: 62ch;
+  color: var(--s-muted);
+}
+
+.page__note {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--s-muted);
+}
+
+.page__version {
+  margin-top: 40px;
+  font-size: 12.5px;
+  color: var(--s-muted);
+}
+
+.options {
+  max-width: 620px;
+  padding: 4px 18px;
+  border: 1px solid var(--s-line);
+  border-radius: 12px;
+  background: var(--s-surface);
+}
+
+.options > * + * {
+  border-top: 1px solid var(--s-line);
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border: 1px solid var(--s-line);
+  border-radius: 8px;
+  background: var(--s-surface-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #2f3441;
+}
+
+.btn[aria-pressed='true'] {
+  color: var(--s-warn);
+}
+
+.btn--danger {
+  color: var(--s-danger);
+}
+
+.btn--danger:hover {
+  background: rgba(255, 138, 138, 0.12);
+}
+
+.btn--quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn--quiet:hover {
+  background: var(--s-surface-2);
+}
+
+.btn--glass {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.btn--glass:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.btn--glass:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- Avisos ---------- */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 920px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+
+.banner--edit {
+  border: 1px solid rgba(123, 140, 255, 0.5);
+  background: rgba(123, 140, 255, 0.12);
+}
+
+.banner--warn {
+  border: 1px solid rgba(255, 195, 107, 0.45);
+  background: rgba(255, 195, 107, 0.1);
+  color: var(--s-warn);
+}
+
+/* ---------- Palco ---------- */
+.stage {
+  border-radius: 16px;
+  background: var(--s-stage);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.stage--gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 36px 28px;
+  padding: 32px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  color: #fff;
+}
+
+.tile__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  height: 150px;
+}
+
+.tile__text h2 {
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.tile__text p {
+  margin-top: 2px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.stage--editor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 290px;
+  padding: 30px;
+}
+
+/* ---------- Modelos ---------- */
+.models {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  max-width: 920px;
+}
+
+.model {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 7px 7px 9px;
+  border: 1px solid var(--s-line);
+  border-radius: 12px;
+  background: var(--s-surface);
+  cursor: pointer;
+}
+
+.model:hover {
+  border-color: #3d4252;
+}
+
+.model[aria-checked='true'] {
+  border-color: var(--s-accent);
+  box-shadow: inset 0 0 0 1px var(--s-accent);
+}
+
+.model__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  border-radius: 8px;
+  background: var(--s-stage);
+}
+
+.model__name {
+  padding: 0 4px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.model[aria-checked='true'] .model__name {
+  color: var(--s-focus);
+  font-weight: 600;
+}
+
+/* ---------- Atalho e dados ---------- */
+.shortcut__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shortcut__keys {
+  min-width: 190px;
+  padding: 6px 12px;
+  font-size: 14px;
+  text-align: center;
+  background: var(--s-surface);
+  border: 1px solid var(--s-line);
+}
+
+.shortcut__keys.is-recording {
+  border-color: var(--s-accent);
+  color: var(--s-focus);
+}
+
+.shortcut__warn {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--s-warn);
+}
+
+.datapath {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 620px;
+  margin-top: 12px;
+}
+
+.datapath code {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--s-line);
+  border-radius: 8px;
+  background: var(--s-surface);
+  font: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+}

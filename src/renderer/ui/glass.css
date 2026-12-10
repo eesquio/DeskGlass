@@ -1,15 +1,4 @@
-/* Base dos documentos dos cards (janelas filhas transparentes). */
-html,
-body {
-  margin: 0;
-  height: 100%;
-  background: transparent;
-  overflow: hidden;
-}
-
-#dg-root {
-  height: 100%;
-}
+/* Moldura de vidro dos cards (usada no host e nas pré-visualizações das configurações). */
 
 /* ---------- Card ---------- */
 .dg-card {
@@ -22,7 +11,7 @@ body {
   --dg-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --dg-font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
 
-  position: fixed;
+  position: absolute;
   inset: 0;
   box-sizing: border-box;
   border-radius: var(--dg-radius);
@@ -156,4 +145,17 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Pré-visualização (janela de configurações) ---------- */
+.dg-preview {
+  position: relative;
+  flex: none;
+}
+
+.dg-preview__surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
 }

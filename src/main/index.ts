@@ -186,7 +186,8 @@ async function start(): Promise<void> {
   if (firstRun && state.cards.length === 0) {
     for (const type of ['clock', 'date']) if (getManifest(type)) addCard(type);
   }
-  if (firstRun || (!launchedAtLogin() && process.argv.includes('--configuracoes'))) openSettings();
+  // Aberto pelo usuário (menu Iniciar, instalador): mostra as configurações. No logon, só os cards.
+  if (!launchedAtLogin()) openSettings();
 
   app.on('second-instance', () => openSettings());
   app.on('window-all-closed', () => {

@@ -3,6 +3,7 @@ import type { CardInstance } from '@shared/config';
 import type { AppSnapshot } from '@shared/ipc';
 import { CardContext } from '@ui/CardContext';
 import '@ui/glass.css';
+import './host.css';
 import { ticker } from '@ui/useNow';
 import '@widgets/registry';
 import { CardFrame } from './CardFrame';

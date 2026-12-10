@@ -1,0 +1,103 @@
+/* Controles dos painéis de opção. Cores vêm das variáveis da janela de configurações. */
+.dg-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.dg-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.dg-toggle__track {
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 11px;
+  background: var(--s-track, #3a3f4d);
+  transition: background 140ms ease;
+}
+
+.dg-toggle__track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--s-text, #eceef4);
+  transition: transform 140ms ease;
+}
+
+.dg-toggle input:checked + .dg-toggle__track {
+  background: var(--s-accent, #7b8cff);
+}
+
+.dg-toggle input:checked + .dg-toggle__track::after {
+  transform: translateX(18px);
+  background: var(--s-on-accent, #10132a);
+}
+
+.dg-toggle input:focus-visible + .dg-toggle__track {
+  outline: 2px solid var(--s-focus, #b9c3ff);
+  outline-offset: 2px;
+}
+
+.dg-toggle__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dg-toggle__text small {
+  font-size: 12.5px;
+  color: var(--s-muted, #9aa1b2);
+}
+
+.dg-segmented {
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+}
+
+.dg-segmented legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.dg-segmented__options {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 9px;
+  background: var(--s-track, #3a3f4d);
+}
+
+.dg-segmented button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--s-muted, #9aa1b2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dg-segmented button.is-selected {
+  background: var(--s-surface-2, #262a35);
+  color: var(--s-text, #eceef4);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.dg-segmented button:focus-visible {
+  outline: 2px solid var(--s-focus, #b9c3ff);
+  outline-offset: 1px;
+}

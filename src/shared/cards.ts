@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DEFAULT_THEME_ID, appearanceSchema, type CardInstance } from './config';
-import type { Placement } from './types';
+import type { Placement, Size } from './types';
 
 export interface NewCardInput {
   id: string;
@@ -53,4 +53,29 @@ export function setCardPlacement(
   placement: Placement,
 ): CardInstance {
   return { ...card, placements: { ...card.placements, [topology]: placement } };
+}
+
+/** Nomes para listar cards: o nome do widget, numerado quando há mais de um do mesmo tipo. */
+export function cardDisplayNames(
+  cards: readonly Pick<CardInstance, 'id' | 'widgetType'>[],
+  nameOf: (widgetType: string) => string,
+): Map<string, string> {
+  const seen = new Map<string, number>();
+  const names = new Map<string, string>();
+  for (const card of cards) {
+    const n = (seen.get(card.widgetType) ?? 0) + 1;
+    seen.set(card.widgetType, n);
+    const name = nameOf(card.widgetType);
+    names.set(card.id, n === 1 ? name : `${name} ${n}`);
+  }
+  return names;
+}
+
+/** Tamanho com que o card foi visto por último (placement mais recente). */
+export function currentCardSize(card: CardInstance, fallback: Size): Size {
+  let latest: Placement | undefined;
+  for (const p of Object.values(card.placements)) {
+    if (!latest || p.updatedAt > latest.updatedAt) latest = p;
+  }
+  return latest ? { width: latest.width, height: latest.height } : fallback;
 }

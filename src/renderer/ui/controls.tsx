@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import './controls.css';
 
 /** Interruptor com rótulo, usado nos painéis de configuração dos widgets. */
 export function Toggle(props: {
