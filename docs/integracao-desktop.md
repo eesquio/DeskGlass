@@ -65,6 +65,29 @@ por que a abordagem foi escolhida e como ela foi testada. Código: `src/main/des
 | `WM_TIMECHANGE` (horário do sistema mudou)         | atualiza os relógios                                         |
 | `display-added/removed/metrics-changed` (debounce) | reposiciona todos os cards com `resolvePlacement` sem gravar |
 
+## Desfoque (Fase 2)
+
+O CSS (`backdrop-filter`) só desfoca o conteúdo da própria página, não o que está atrás da janela.
+Duas abordagens foram testadas no spike da Fase 2:
+
+| Abordagem                                                                                                                                                              | Resultado                                                                                                                                                                                 | Decisão       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| **A. Desfoque nativo** — `SetWindowCompositionAttribute(WCA_ACCENT_POLICY)` com `ACCENT_ENABLE_BLURBEHIND` ("Vidro") ou `ACCENT_ENABLE_ACRYLICBLURBEHIND` ("Acrílico") | Desfoca o papel de parede e os ícones atrás do card; continua desfocado com o card inativo (ao contrário do `backgroundMaterial` do Electron, que fica opaco sem foco); arrastar funciona | **Escolhida** |
+| B. Papel de parede desfocado desenhado pelo próprio card                                                                                                               | Exigiria ler a imagem e o modo de ajuste de cada monitor, acompanhar apresentações de slides e o Windows Spotlight, e não desfocaria os ícones                                            | Descartada    |
+
+Detalhes da abordagem A (`src/main/desktop/blur.ts`):
+
+- A API não é documentada, mas é estável desde o Windows 10 e usada por utilitários conhecidos
+  (TranslucentTB, Rainmeter). Se um dia falhar, o card continua funcionando, só sem desfoque.
+- Sem recorte, o DWM desfoca o retângulo inteiro da janela (cantos quadrados) e desenha uma borda
+  própria de 1 px. Por isso: `DWMWA_WINDOW_CORNER_PREFERENCE = DONOTROUND`,
+  `DWMWA_BORDER_COLOR = NONE` e `SetWindowRgn` com um retângulo arredondado no raio do card,
+  em pixels físicos (reaplicado quando o tamanho, o raio ou a escala do monitor mudam).
+- A intensidade do desfoque é fixa pelo Windows; o usuário escolhe entre Nenhum, Vidro e Acrílico
+  e controla a cor e a opacidade da camada por cima.
+- **Limitação:** com desfoque ligado, a sombra externa não aparece (o recorte a cortaria). A
+  sombra fica disponível só sem desfoque.
+
 ## Renderizador único
 
 Todos os cards são janelas filhas abertas pelo host oculto com `window.open('about:blank', 'card:<id>')`

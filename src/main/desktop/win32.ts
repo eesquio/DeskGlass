@@ -117,3 +117,93 @@ export function readMemory(address: bigint, length: number): Buffer {
 export function writeMemory(address: bigint, data: Buffer): void {
   WriteMemory(address, data, data.length);
 }
+
+// ---------- Composição (desfoque atrás da janela) ----------
+// SetWindowCompositionAttribute não é documentada, mas é estável desde o Windows 10 e usada por
+// vários utilitários (TranslucentTB, Rainmeter). Sem ela não há como desfocar o que está atrás.
+const dwmapi = koffi.load('dwmapi.dll');
+
+export const ACCENT_DISABLED = 0;
+export const ACCENT_ENABLE_BLURBEHIND = 3;
+export const ACCENT_ENABLE_ACRYLICBLURBEHIND = 4;
+const WCA_ACCENT_POLICY = 19;
+
+const AccentPolicy = koffi.struct('DG_ACCENT_POLICY', {
+  AccentState: 'int',
+  AccentFlags: 'int',
+  GradientColor: 'uint32_t',
+  AnimationId: 'int',
+});
+// Registrada pelo nome: usada na assinatura de SetWindowCompositionAttribute abaixo.
+koffi.struct('DG_WINDOWCOMPOSITIONATTRIBDATA', {
+  Attrib: 'int',
+  pvData: 'void *',
+  cbData: 'size_t',
+});
+// O ponteiro para ACCENT_POLICY vai como 'void *' (memória alocada pelo koffi).
+const SetWindowCompositionAttribute = guard(
+  user32.func(
+    'bool __stdcall SetWindowCompositionAttribute(intptr_t hwnd, DG_WINDOWCOMPOSITIONATTRIBDATA *data)',
+  ),
+);
+const DwmSetWindowAttribute = guard(
+  dwmapi.func(
+    'int32_t __stdcall DwmSetWindowAttribute(intptr_t hwnd, uint32_t attr, const void *value, uint32_t size)',
+  ),
+);
+
+/** Liga/desliga o desfoque do que está atrás da janela. `tint` em 0xAABBGGRR. */
+export function setAccent(hwnd: number, state: number, tint: number, flags = 0): boolean {
+  const policy = koffi.alloc(AccentPolicy, 1);
+  try {
+    koffi.encode(policy, AccentPolicy, {
+      AccentState: state,
+      AccentFlags: flags,
+      GradientColor: tint >>> 0,
+      AnimationId: 0,
+    });
+    return Boolean(
+      SetWindowCompositionAttribute(hwnd, {
+        Attrib: WCA_ACCENT_POLICY,
+        pvData: policy,
+        cbData: koffi.sizeof(AccentPolicy),
+      }),
+    );
+  } finally {
+    koffi.free(policy);
+  }
+}
+
+export const DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+export const DWMWCP_DONOTROUND = 1;
+export const DWMWCP_ROUND = 2;
+export const DWMWCP_ROUNDSMALL = 3;
+
+export function setDwmInt(hwnd: number, attr: number, value: number): number {
+  const buf = Buffer.alloc(4);
+  buf.writeInt32LE(value);
+  return Number(DwmSetWindowAttribute(hwnd, attr, buf, 4));
+}
+
+export const DWMWA_BORDER_COLOR = 34;
+export const DWMWA_COLOR_NONE = 0xfffffffe;
+
+const gdi32 = koffi.load('gdi32.dll');
+const CreateRoundRectRgn = guard(
+  gdi32.func('intptr_t __stdcall CreateRoundRectRgn(int x1, int y1, int x2, int y2, int w, int h)'),
+);
+const SetWindowRgn = guard(
+  user32.func('int __stdcall SetWindowRgn(intptr_t hwnd, intptr_t rgn, bool redraw)'),
+);
+
+/** Recorta a janela num retângulo arredondado (pixels físicos). O Windows passa a ser dono da região. */
+export function setRoundRegion(hwnd: number, width: number, height: number, radius: number): void {
+  const d = Math.max(0, Math.round(radius * 2));
+  const rgn = CreateRoundRectRgn(0, 0, width + 1, height + 1, d, d);
+  SetWindowRgn(hwnd, rgn, true);
+}
+
+/** Remove o recorte da janela. */
+export function clearRegion(hwnd: number): void {
+  SetWindowRgn(hwnd, 0, true);
+}
