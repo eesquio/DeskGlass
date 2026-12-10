@@ -1,0 +1,162 @@
+/* Lista de compras. Texto em tamanho fixo (escala da fonte do card). */
+.shop {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-size: calc(var(--dg-font-scale, 1) * 14px);
+  line-height: 1.35;
+}
+
+.shop__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.8em 0.95em 0.35em;
+}
+
+.shop__title {
+  font-family: var(--dg-font-display);
+  font-size: 1.15em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop__count {
+  flex: none;
+  color: var(--dg-muted);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop__scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0.15em 0.4em;
+}
+
+.shop__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop__row {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 2.1em;
+  padding: 0.2em 0.35em 0.2em 0.55em;
+  border-radius: 7px;
+  break-inside: avoid;
+}
+
+.shop__row:hover,
+.shop__row:focus-within {
+  background: var(--dg-fill);
+}
+
+.shop__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shop__qty {
+  flex: none;
+  max-width: 40%;
+  padding: 0.05em 0.5em;
+  border-radius: 999px;
+  background: var(--dg-fill);
+  color: var(--dg-muted);
+  font-size: 0.85em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop__qty.is-placeholder {
+  background: transparent;
+  opacity: 0;
+}
+
+.shop__row:hover .shop__qty.is-placeholder,
+.shop__row:focus-within .shop__qty.is-placeholder {
+  opacity: 0.7;
+}
+
+.shop__qty.is-editing {
+  width: 5em;
+  max-width: 5em;
+  background: var(--dg-fill);
+  color: var(--dg-text);
+}
+
+.shop__row.is-bought .shop__name {
+  color: var(--dg-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--dg-text) 45%, transparent);
+}
+
+.shop__row.is-bought .shop__qty {
+  opacity: 0.6;
+}
+
+.shop__delete {
+  opacity: 0;
+}
+
+.shop__row:hover .shop__delete,
+.shop__row:focus-within .shop__delete,
+.shop__delete.dg-confirm--armed {
+  opacity: 1;
+}
+
+.shop__bought-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  margin: 0.55em 0.35em 0.15em 0.55em;
+  color: var(--dg-muted);
+  font-size: 0.85em;
+}
+
+.shop__clear {
+  padding: 0.2em 0.55em;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dg-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.shop__clear:hover {
+  background: var(--dg-fill);
+}
+
+.shop__empty {
+  margin: 0.6em;
+  color: var(--dg-muted);
+  font-size: 0.9em;
+}
+
+.shop__qty-input.dg-cinput {
+  flex: 0 0 4.2em;
+  width: 4.2em;
+}
+
+/* ---------- Duas colunas ---------- */
+.shop--colunas .shop__list {
+  columns: 2;
+  column-gap: 0.6em;
+}
+
+/* Item já comprado: sem convite para pôr quantidade. */
+.shop__row.is-bought .shop__qty.is-placeholder {
+  display: none;
+}
