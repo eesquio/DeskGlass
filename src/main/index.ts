@@ -131,7 +131,15 @@ async function start(): Promise<void> {
         setEditMode(true);
         return id;
       },
-      'cards:update': (_e, id, patch) => state.updateCard(id, (c) => applyCardPatch(c, patch)),
+      'cards:update': (_e, id, patch) => {
+        const before = state.card(id);
+        state.updateCard(id, (c) => applyCardPatch(c, patch));
+        // Trocar de modelo aplica o tamanho sugerido por ele (o analógico é quadrado, etc.).
+        if (before && patch.layout && patch.layout !== before.layout) {
+          const layout = getManifest(before.widgetType)?.layouts.find((l) => l.id === patch.layout);
+          if (layout?.size) cards.resizeTo(id, layout.size);
+        }
+      },
       'cards:remove': (_e, id) => confirmRemove(id),
       'settings:update': (_e, patch) => updateSettings(patch),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),

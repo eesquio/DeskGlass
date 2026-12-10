@@ -1,7 +1,7 @@
 import type { BrowserWindow } from 'electron';
 import { setCardPlacement } from '@shared/cards';
 import { placementFromRect, resolvePlacement, topologyKey } from '@shared/placement';
-import type { Rect, SizeLimits } from '@shared/types';
+import type { Rect, Size, SizeLimits } from '@shared/types';
 import { getManifest } from '@widgets/manifests';
 import { attachToDesktop, pushToBottom } from '../desktop/desktopIntegration';
 import type { DisplayService } from '../displays/displayService';
@@ -85,6 +85,22 @@ export class CardManager {
     }
   }
 
+  /** Aplica um tamanho (ex.: sugerido pelo modelo escolhido), mantendo o canto superior esquerdo. */
+  resizeTo(id: string, size: Size): void {
+    const card = this.state.card(id);
+    const win = this.slots.get(id)?.win;
+    if (!card || card.locked || !win || win.isDestroyed()) return;
+    const limits = this.limitsOf(card.widgetType);
+    const { x, y } = win.getBounds();
+    win.setBounds({
+      x,
+      y,
+      width: Math.round(clamp(size.width, limits.min.width, limits.max.width)),
+      height: Math.round(clamp(size.height, limits.min.height, limits.max.height)),
+    });
+    this.savePlacement(id);
+  }
+
   /** Reaplica modo de edição e visibilidade depois de qualquer mudança de estado. */
   sync(): void {
     for (const [id, slot] of this.slots) {
@@ -137,7 +153,11 @@ export class CardManager {
     const card = this.state.card(id);
     const win = this.slots.get(id)?.win;
     if (!card || !win || win.isDestroyed()) return;
-    const { rect } = resolvePlacement(card, this.displays.current(), this.limitsOf(card.widgetType));
+    const { rect } = resolvePlacement(
+      card,
+      this.displays.current(),
+      this.limitsOf(card.widgetType),
+    );
     win.setBounds(rect);
     // Entre monitores com escalas diferentes o Windows reajusta o tamanho ao trocar de tela;
     // a segunda chamada (já no monitor de destino) acerta o tamanho final.

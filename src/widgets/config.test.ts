@@ -25,7 +25,10 @@ const manifest: WidgetManifest<z.infer<typeof schema>> = {
 
 describe('resolveWidgetConfig', () => {
   it('completa campos ausentes com os padrões do widget', () => {
-    expect(resolveWidgetConfig(manifest, { hour12: true })).toEqual({ hour12: true, seconds: true });
+    expect(resolveWidgetConfig(manifest, { hour12: true })).toEqual({
+      hour12: true,
+      seconds: true,
+    });
   });
 
   it('volta aos padrões quando a configuração salva é inválida', () => {

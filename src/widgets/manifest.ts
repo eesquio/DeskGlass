@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { SizeLimits } from '@shared/types';
+import type { Size, SizeLimits } from '@shared/types';
 
 /** Parte pura de um widget (sem React): importável pelo processo principal. */
 export interface WidgetManifest<C = unknown> {
@@ -9,7 +9,8 @@ export interface WidgetManifest<C = unknown> {
   /** Emoji exibido na galeria e no menu da bandeja. */
   icon: string;
   size: SizeLimits;
-  layouts: readonly { id: string; name: string }[];
+  /** Modelos; `size` é o tamanho sugerido ao escolher o modelo (ex.: analógico é quadrado). */
+  layouts: readonly { id: string; name: string; size?: Size }[];
   defaultLayout: string;
   configSchema: z.ZodType<C>;
   defaultConfig: C;
