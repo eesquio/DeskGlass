@@ -72,6 +72,7 @@ export function CardEditor({ card, cards, themes }: CardEditorProps) {
 
       <div className="stage stage--editor">
         <WidgetPreview
+          cardId={card.id}
           widgetType={card.widgetType}
           layout={card.layout}
           config={config}
@@ -95,6 +96,7 @@ export function CardEditor({ card, cards, themes }: CardEditorProps) {
             >
               <span className="model__stage">
                 <WidgetPreview
+                  cardId={card.id}
                   widgetType={card.widgetType}
                   layout={layout.id}
                   config={config}
@@ -116,6 +118,7 @@ export function CardEditor({ card, cards, themes }: CardEditorProps) {
       <div className="options">
         {ConfigPanel ? (
           <ConfigPanel
+            cardId={card.id}
             config={config}
             layout={card.layout}
             onChange={(next) => update({ config: next as Record<string, unknown> })}

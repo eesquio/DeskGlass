@@ -38,6 +38,12 @@ export interface InvokeChannels {
   'places:search': { args: [query: string]; result: PlaceResult[] };
   /** Clima das cidades em uso pelos cards. */
   'weather:get': { args: []; result: WeatherEntries };
+  /** Documento de conteúdo de um domínio (notas, tarefas...), ex.: `data/notes.json`. */
+  'data:get': { args: [domain: string]; result: unknown };
+  /** Aplica uma operação ao domínio (validada no principal); retorna o documento novo. */
+  'data:mutate': { args: [domain: string, op: unknown]; result: unknown };
+  'clipboard:write-text': { args: [text: string]; result: void };
+  'clipboard:read-text': { args: []; result: string };
   'ui:set-edit-mode': { args: [on: boolean]; result: void };
   'ui:open-settings': { args: [cardId?: string]; result: void };
   'app:open-data-folder': { args: []; result: void };
@@ -57,6 +63,7 @@ export interface EventChannels {
   'clock:refresh': [];
   'settings:select-card': [id: string];
   'weather:changed': [entries: WeatherEntries];
+  'data:changed': [domain: string, doc: unknown];
 }
 
 export interface DeskglassApi {
@@ -83,6 +90,10 @@ export const INVOKE_CHANNELS = [
   'themes:apply-all',
   'places:search',
   'weather:get',
+  'data:get',
+  'data:mutate',
+  'clipboard:write-text',
+  'clipboard:read-text',
   'ui:set-edit-mode',
   'ui:open-settings',
   'app:open-data-folder',
@@ -99,4 +110,5 @@ export const EVENT_CHANNELS = [
   'clock:refresh',
   'settings:select-card',
   'weather:changed',
+  'data:changed',
 ] as const satisfies readonly (keyof EventChannels)[];

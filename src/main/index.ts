@@ -1,9 +1,10 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { app, dialog, net, powerMonitor, shell, type WebContents } from 'electron';
+import { app, clipboard, dialog, net, powerMonitor, shell, type WebContents } from 'electron';
 import { applyCardPatch } from '@shared/cards';
 import type { AppSettings } from '@shared/config';
 import type { AppSnapshot, EventChannels } from '@shared/ipc';
+import { dataDomains } from '@widgets/domains';
 import { getManifest } from '@widgets/manifests';
 import iconPath from '../../resources/icon.ico?asset&asarUnpack';
 import { applyAutostart, launchedAtLogin } from './app/autostart';
@@ -17,6 +18,7 @@ import { confirmAction } from './app/confirm';
 import { createThemeHandlers } from './app/themes';
 import { searchPlaces } from './services/places';
 import { WeatherService, createWeatherCache } from './services/weatherService';
+import { WidgetDataService, createDomainRepository } from './services/widgetData';
 import { weatherLocations } from '@widgets/weather/main';
 import { newCard } from './state/cardFactory';
 import { createConfigRepository } from './state/configRepository';
@@ -73,6 +75,14 @@ async function start(): Promise<void> {
     }
   }
 
+  // Conteúdo dos widgets (notas, tarefas...): um arquivo por domínio em data/.
+  const widgetData = new WidgetDataService({
+    domains: dataDomains,
+    createRepo: (domain) => createDomainRepository(dataDir, domain),
+    onChange: (domain, doc) => broadcast('data:changed', domain, doc),
+  });
+  await widgetData.init();
+
   // Clima: uma requisição por cidade em uso, pausada com os cards ocultos.
   const weather = new WeatherService({
     fetchFn: net.fetch,
@@ -107,15 +117,20 @@ async function start(): Promise<void> {
     const card = state.card(id);
     if (!card) return false;
     const name = getManifest(card.widgetType)?.name ?? card.widgetType;
+    const content = widgetData.describeCard(id);
+    const detail = content.length
+      ? `Será apagado junto com ele: ${content.join(', ')}. Esta ação não pode ser desfeita.`
+      : 'As configurações deste card serão apagadas. Esta ação não pode ser desfeita.';
     const ok = await confirmAction(
       requester,
       'Remover card',
       `Remover o card “${name}”?`,
-      'As configurações deste card serão apagadas. Esta ação não pode ser desfeita.',
+      detail,
       'Remover',
     );
     if (!ok || !state.card(id)) return false;
     state.removeCard(id);
+    widgetData.removeCard(id);
     return true;
   }
 
@@ -176,6 +191,10 @@ async function start(): Promise<void> {
       ...createThemeHandlers(state),
       'places:search': (_e, query) => searchPlaces(net.fetch, query),
       'weather:get': () => weather.entries(),
+      'data:get': (_e, domain) => widgetData.get(domain),
+      'data:mutate': (_e, domain, op) => widgetData.mutate(domain, op),
+      'clipboard:write-text': (_e, text) => clipboard.writeText(text),
+      'clipboard:read-text': () => clipboard.readText(),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),
       'ui:open-settings': (_e, cardId) => openSettings(cardId),
       'app:open-data-folder': () => void shell.openPath(dataDir),
@@ -236,7 +255,7 @@ async function start(): Promise<void> {
     if (flushed) return;
     event.preventDefault();
     weather.dispose();
-    void Promise.allSettled([state.flush(), weather.flush()]).finally(() => {
+    void Promise.allSettled([state.flush(), weather.flush(), widgetData.flush()]).finally(() => {
       flushed = true;
       app.quit();
     });

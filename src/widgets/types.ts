@@ -11,6 +11,8 @@ export interface CardProps<C> {
 }
 
 export interface ConfigPanelProps<C> {
+  /** Card sendo configurado (para widgets com conteúdo próprio, como notas e contagens). */
+  cardId: string;
   config: C;
   layout: string;
   onChange(config: C): void;
