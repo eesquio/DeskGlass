@@ -22,7 +22,7 @@ import {
   type RemindersOp,
 } from './logic';
 import type { RemindersConfig } from './manifest';
-import './remindersPanel.css';
+import '@ui/panelList.css';
 
 const DOMAIN = 'reminders';
 
@@ -69,8 +69,8 @@ export function RemindersConfigPanel({ config, onChange }: ConfigPanelProps<Remi
         onChange={(showNotes) => onChange({ ...config, showNotes })}
       />
 
-      <section className="remp" aria-label="Lembretes">
-        <div className="remp__head">
+      <section className="dg-plist" aria-label="Lembretes">
+        <div className="dg-plist__head">
           <h3>Lembretes</h3>
           {editing === null && (
             <button type="button" className="dg-btn" onClick={() => setEditing('new')}>
@@ -101,7 +101,7 @@ export function RemindersConfigPanel({ config, onChange }: ConfigPanelProps<Remi
           <p className="dg-panel-hint">Nenhum lembrete ainda. Crie o primeiro em Novo lembrete.</p>
         )}
 
-        <ul className="remp__list">
+        <ul className="dg-plist__items">
           {list.map(({ reminder, next }) =>
             editingReminder?.id === reminder.id ? (
               <li key={reminder.id}>
@@ -149,8 +149,8 @@ function ReminderRow(props: {
   const when =
     next === null ? 'Já passou' : `Próximo: ${relativeWhen(next, props.now, props.timeZone)}`;
   return (
-    <li className={`remp__row${reminder.enabled ? '' : ' is-off'}`}>
-      <label className="remp__switch" title={reminder.enabled ? 'Desativar' : 'Ativar'}>
+    <li className={`dg-plist__row${reminder.enabled ? '' : ' is-off'}`}>
+      <label className="dg-plist__switch" title={reminder.enabled ? 'Desativar' : 'Ativar'}>
         <input
           type="checkbox"
           checked={reminder.enabled}
@@ -161,16 +161,16 @@ function ReminderRow(props: {
         />
         <span className="dg-toggle__track" aria-hidden="true" />
       </label>
-      <div className="remp__text">
+      <div className="dg-plist__text">
         <strong>{reminder.title}</strong>
         <span>
           {repeatLabel(reminder.repeat, reminder.at)}
           {reminder.enabled ? `, ${when.charAt(0).toLowerCase()}${when.slice(1)}` : ', desativado'}
           {reminder.sound ? '' : ', sem som'}
         </span>
-        {reminder.notes && <span className="remp__notes">{reminder.notes}</span>}
+        {reminder.notes && <span className="dg-plist__notes">{reminder.notes}</span>}
       </div>
-      <div className="remp__actions">
+      <div className="dg-plist__actions">
         {props.onEdit && (
           <button type="button" className="dg-btn dg-btn--quiet" onClick={props.onEdit}>
             Editar
@@ -222,7 +222,7 @@ function ReminderForm(props: {
 
   return (
     <form
-      className="remp__form"
+      className="dg-pform"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -243,7 +243,7 @@ function ReminderForm(props: {
           onChange={(e) => set({ title: e.target.value })}
         />
       </label>
-      <div className="remp__pair">
+      <div className="dg-pform__pair">
         <label className="dg-textfield">
           <span>Data e hora</span>
           <input
@@ -267,7 +267,7 @@ function ReminderForm(props: {
           </select>
         </label>
       </div>
-      <p className={`remp__next${validAt && next === null ? ' is-warn' : ''}`}>
+      <p className={`dg-pform__note${validAt && next === null ? ' is-warn' : ''}`}>
         {!validAt
           ? 'Escolha a data e a hora.'
           : next === null
@@ -290,9 +290,9 @@ function ReminderForm(props: {
         checked={draft.sound}
         onChange={(sound) => set({ sound })}
       />
-      {failed && <p className="remp__next is-warn">Não foi possível salvar. Tente de novo.</p>}
-      <div className="remp__buttons">
-        <button type="submit" className="dg-btn remp__save" disabled={!canSave}>
+      {failed && <p className="dg-pform__note is-warn">Não foi possível salvar. Tente de novo.</p>}
+      <div className="dg-pform__buttons">
+        <button type="submit" className="dg-btn dg-btn--primary" disabled={!canSave}>
           {props.submitLabel}
         </button>
         <button type="button" className="dg-btn dg-btn--quiet" onClick={props.onClose}>

@@ -1,0 +1,211 @@
+/* Contagem regressiva: o número de dias é o protagonista. */
+.cd {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-size: calc(var(--dg-font-scale, 1) * 14px);
+  line-height: 1.3;
+}
+
+.cd__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.65em 0.6em 0.25em 0.95em;
+}
+
+.cd__title {
+  font-family: var(--dg-font-display);
+  font-size: 1.15em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd__scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0.1em 0.4em 0.5em;
+}
+
+.cd__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cd__item,
+.cd__hero {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.cd__item,
+button.cd__hero {
+  cursor: pointer;
+}
+
+button.cd__item:hover,
+button.cd__item:focus-visible,
+button.cd__hero:focus-visible {
+  background: var(--dg-fill);
+  outline: none;
+}
+
+.cd__item {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.45em 0.55em;
+}
+
+.cd__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cd__name {
+  overflow-wrap: anywhere;
+}
+
+.cd__date {
+  color: var(--dg-muted);
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd__count {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 50%;
+}
+
+.cd__value {
+  font-family: var(--dg-font-display);
+  font-size: 1.55em;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cd__unit {
+  color: var(--dg-muted);
+  font-size: 0.75em;
+  white-space: nowrap;
+}
+
+.cd__row.is-today .cd__value,
+.cd__hero.is-today .cd__hero-value {
+  color: var(--dg-accent);
+}
+
+.cd__row.is-past {
+  opacity: 0.55;
+}
+
+.cd__row.is-past .cd__value {
+  font-size: 1em;
+  font-weight: 500;
+}
+
+.cd__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  flex: 1;
+  padding: 0.8em;
+  color: var(--dg-muted);
+  text-align: center;
+}
+
+.cd__empty p {
+  margin: 0;
+}
+
+/* ---------- Destaque ---------- */
+.cd--destaque {
+  /* O número acompanha o tamanho do card (cqh/cqw). */
+  container-type: size;
+  box-sizing: border-box;
+  padding: 0.6em;
+}
+
+.cd__hero {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0.4em;
+  text-align: center;
+}
+
+.cd__hero-value {
+  font-family: var(--dg-font-display);
+  font-size: clamp(1.6em, min(26cqh, 19cqw), 5em);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd__hero.is-past .cd__hero-value {
+  font-size: clamp(1.2em, min(14cqh, 11cqw), 2.4em);
+}
+
+.cd__hero-unit {
+  margin-top: 0.15em;
+  color: var(--dg-muted);
+}
+
+.cd__hero-name {
+  margin-top: 0.55em;
+  font-size: 1.1em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cd__more {
+  flex: none;
+  margin: 0;
+  padding: 0.45em 0.4em 0;
+  border-top: 1px solid var(--dg-line);
+  list-style: none;
+}
+
+.cd__more li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8em;
+  padding: 0.12em 0;
+  font-size: 0.85em;
+}
+
+.cd__more-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd__more-value {
+  flex: none;
+  color: var(--dg-muted);
+  font-variant-numeric: tabular-nums;
+}

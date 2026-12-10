@@ -110,7 +110,7 @@ export function wallToInstant(w: WallDateTime, timeZone: string): number {
   return valid.length > 0 ? Math.min(...valid) : asUtc - before;
 }
 
-function daysBetween(a: WallDateTime, b: WallDateTime): number {
+export function daysBetween(a: WallDateTime, b: WallDateTime): number {
   return Math.round(
     (Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / DAY_MS,
   );
