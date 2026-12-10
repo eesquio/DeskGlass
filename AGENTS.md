@@ -11,18 +11,19 @@ Leia este arquivo antes de alterar qualquer coisa. Design completo em
 
 ## Arquitetura (resumo)
 
-| Pasta | Responsabilidade | Pode importar |
-|---|---|---|
-| `src/main/` | Processo principal: janelas, bandeja, integração Win32, monitores, persistência, serviços | `shared`, `widgets/*/main.ts` |
-| `src/preload/` | Ponte IPC tipada (`window.deskglass`) | `shared` |
-| `src/renderer/host/` | Documento oculto que desenha todos os cards em janelas filhas | `shared`, `widgets`, `renderer/ui` |
-| `src/renderer/settings/` | Janela de configurações | `shared`, `widgets`, `renderer/ui` |
-| `src/renderer/ui/` | Componentes e estilos compartilhados | `shared` |
-| `src/widgets/<id>/` | Um widget isolado (manifesto, componentes, modelos, lógica + testes) | `shared`, `renderer/ui` |
-| `src/shared/` | Tipos, contrato IPC, lógica pura (sem Electron, sem DOM) | nada além de libs puras |
-| `native/` | Helper C# .NET 10 (a partir da Fase 4) | — |
+| Pasta                    | Responsabilidade                                                                          | Pode importar                      |
+| ------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------------- |
+| `src/main/`              | Processo principal: janelas, bandeja, integração Win32, monitores, persistência, serviços | `shared`, `widgets/*/main.ts`      |
+| `src/preload/`           | Ponte IPC tipada (`window.deskglass`)                                                     | `shared`                           |
+| `src/renderer/host/`     | Documento oculto que desenha todos os cards em janelas filhas                             | `shared`, `widgets`, `renderer/ui` |
+| `src/renderer/settings/` | Janela de configurações                                                                   | `shared`, `widgets`, `renderer/ui` |
+| `src/renderer/ui/`       | Componentes e estilos compartilhados                                                      | `shared`                           |
+| `src/widgets/<id>/`      | Um widget isolado (manifesto, componentes, modelos, lógica + testes)                      | `shared`, `renderer/ui`            |
+| `src/shared/`            | Tipos, contrato IPC, lógica pura (sem Electron, sem DOM)                                  | nada além de libs puras            |
+| `native/`                | Helper C# .NET 10 (a partir da Fase 4)                                                    | —                                  |
 
 Regras:
+
 1. **Lógica de negócio é pura** (em `shared/` ou `widgets/<id>/logic.ts`) e tem teste Vitest ao lado (`*.test.ts`).
 2. **Widgets nunca usam `window`/`document` globais.** Use `useCardContext()` (`win`, `doc`): os cards são
    desenhados pelo host oculto dentro de janelas filhas.

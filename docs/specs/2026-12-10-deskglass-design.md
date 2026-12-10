@@ -14,6 +14,7 @@ guarda todos os dados localmente, com segurança contra perda. É distribuído c
 ## 2. Objetivos, não objetivos e antiobjetivos
 
 **Objetivos**
+
 - 16 widgets (ver especificação original) entregues em 6 fases, cada fase compilando e testada.
 - Núcleo robusto: integração com a área de trabalho, posicionamento por monitor, persistência segura.
 - Baixo consumo ocioso (meta: ~250 MB de RAM no total e CPU próxima de 0%).
@@ -24,6 +25,7 @@ notícias/RSS, status de servidores, modo foco, contador de hábitos. Atualizaç
 fica para depois (estrutura preparada).
 
 **Antiobjetivos** (falharia mesmo "funcionando")
+
 - Perder ou corromper notas, tarefas ou lembretes.
 - Cards que roubam foco, aparecem no Alt+Tab ou bloqueiam cliques nos ícones da área de trabalho.
 - Qualquer tráfego de rede além do Open-Meteo; qualquer telemetria.
@@ -38,11 +40,11 @@ fica para depois (estrutura preparada).
 
 ## 4. Abordagens consideradas
 
-| Abordagem | Prós | Contras | Decisão |
-|---|---|---|---|
-| **A. Electron + TS + React, koffi para Win32, helper .NET para áudio/rádios/rede, renderizador único** | Janelas transparentes maduras; ecossistema completo; integração Win32 dentro do processo da janela | Instalador maior (~90 MB) | **Escolhida** |
-| B. Tauri 2 (Rust + WebView2) | Instalador pequeno, tudo nativo sem helper | Toda a parte de sistema em Rust; multi-janela transparente no WebView2 menos madura; ganho de RAM pequeno frente à opção A com renderizador único | Descartada |
-| C. Electron com um processo de renderização por card | Isolamento total entre cards | ~40–60 MB por card (700 MB+ com 15 cards) | Plano B se o renderizador único falhar |
+| Abordagem                                                                                              | Prós                                                                                               | Contras                                                                                                                                           | Decisão                                |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| **A. Electron + TS + React, koffi para Win32, helper .NET para áudio/rádios/rede, renderizador único** | Janelas transparentes maduras; ecossistema completo; integração Win32 dentro do processo da janela | Instalador maior (~90 MB)                                                                                                                         | **Escolhida**                          |
+| B. Tauri 2 (Rust + WebView2)                                                                           | Instalador pequeno, tudo nativo sem helper                                                         | Toda a parte de sistema em Rust; multi-janela transparente no WebView2 menos madura; ganho de RAM pequeno frente à opção A com renderizador único | Descartada                             |
+| C. Electron com um processo de renderização por card                                                   | Isolamento total entre cards                                                                       | ~40–60 MB por card (700 MB+ com 15 cards)                                                                                                         | Plano B se o renderizador único falhar |
 
 ## 5. Arquitetura
 
