@@ -11,6 +11,7 @@ export function newCard(
   widgetType: string,
   existingCount: number,
   displays: DisplayInfo[],
+  themeId: string,
 ): CardInstance {
   const manifest = getManifest(widgetType);
   if (!manifest) throw new Error(`Widget desconhecido: ${widgetType}`);
@@ -31,6 +32,7 @@ export function newCard(
       layout: manifest.defaultLayout,
       config: manifest.defaultConfig as Record<string, unknown>,
       now,
+      themeId,
     }),
     topologyKey(displays),
     placementFromRect(rect, displays, now),

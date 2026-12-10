@@ -1,3 +1,4 @@
+import type { AppearanceStyle, CustomTheme } from './appearance';
 import type { CardPatch } from './cards';
 import type { AppSettings, CardInstance } from './config';
 
@@ -5,6 +6,8 @@ import type { AppSettings, CardInstance } from './config';
 export interface AppSnapshot {
   settings: AppSettings;
   cards: CardInstance[];
+  /** Temas próprios do usuário (os prontos estão em shared/appearance.ts). */
+  themes: CustomTheme[];
   editMode: boolean;
   /** `config.json` veio de uma versão mais nova do app: nada é gravado. */
   readOnly: boolean;
@@ -22,6 +25,13 @@ export interface InvokeChannels {
   /** Pede confirmação ao usuário; retorna true se o card foi removido. */
   'cards:remove': { args: [id: string]; result: boolean };
   'settings:update': { args: [patch: Partial<AppSettings>]; result: void };
+  /** Salva um tema próprio; retorna o id. */
+  'themes:save': { args: [name: string, style: AppearanceStyle]; result: string };
+  'themes:rename': { args: [id: string, name: string]; result: void };
+  /** Pede confirmação; retorna true se o tema foi apagado. */
+  'themes:remove': { args: [id: string]; result: boolean };
+  /** Pede confirmação; retorna true se o tema foi aplicado a todos os cards. */
+  'themes:apply-all': { args: [themeId: string]; result: boolean };
   'ui:set-edit-mode': { args: [on: boolean]; result: void };
   'ui:open-settings': { args: [cardId?: string]; result: void };
   'app:open-data-folder': { args: []; result: void };
@@ -60,6 +70,10 @@ export const INVOKE_CHANNELS = [
   'cards:update',
   'cards:remove',
   'settings:update',
+  'themes:save',
+  'themes:rename',
+  'themes:remove',
+  'themes:apply-all',
   'ui:set-edit-mode',
   'ui:open-settings',
   'app:open-data-folder',

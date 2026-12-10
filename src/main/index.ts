@@ -13,6 +13,7 @@ import { onTaskbarCreated, onTimeChange } from './desktop/desktopIntegration';
 import { DisplayService } from './displays/displayService';
 import { registerIpc } from './ipc';
 import { AppState } from './state/appState';
+import { createThemeHandlers } from './app/themes';
 import { newCard } from './state/cardFactory';
 import { createConfigRepository } from './state/configRepository';
 import { CardManager } from './windows/cardManager';
@@ -52,6 +53,7 @@ async function start(): Promise<void> {
   const snapshot = (): AppSnapshot => ({
     settings: state.settings,
     cards: [...state.cards],
+    themes: [...state.themes],
     editMode: state.editMode,
     readOnly: state.readOnly,
     dataPath: dataDir,
@@ -73,7 +75,12 @@ async function start(): Promise<void> {
   });
 
   function addCard(widgetType: string): string {
-    const card = newCard(widgetType, state.cards.length, displays.current());
+    const card = newCard(
+      widgetType,
+      state.cards.length,
+      displays.current(),
+      state.settings.defaultThemeId,
+    );
     state.addCard(card);
     return card.id;
   }
@@ -151,6 +158,7 @@ async function start(): Promise<void> {
       },
       'cards:remove': (_e, id) => confirmRemove(id),
       'settings:update': (_e, patch) => updateSettings(patch),
+      ...createThemeHandlers(state),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),
       'ui:open-settings': (_e, cardId) => openSettings(cardId),
       'app:open-data-folder': () => void shell.openPath(dataDir),

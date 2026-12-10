@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { DEFAULT_THEME_ID, appearanceSchema, type CardInstance } from './config';
+import { styleOverridesSchema } from './appearance';
+import { DEFAULT_THEME_ID, type CardInstance } from './config';
 import type { Placement, Size } from './types';
 
 export interface NewCardInput {
@@ -8,6 +9,8 @@ export interface NewCardInput {
   layout: string;
   config: Record<string, unknown>;
   now: number;
+  /** Tema inicial (padrão: Vidro fosco). */
+  themeId?: string;
 }
 
 export function createCard(input: NewCardInput): CardInstance {
@@ -16,7 +19,7 @@ export function createCard(input: NewCardInput): CardInstance {
     widgetType: input.widgetType,
     layout: input.layout,
     config: input.config,
-    appearance: { themeId: DEFAULT_THEME_ID },
+    appearance: { themeId: input.themeId ?? DEFAULT_THEME_ID, overrides: {} },
     locked: false,
     placements: {},
     createdAt: input.now,
@@ -29,7 +32,14 @@ export const cardPatchSchema = z
     layout: z.string().min(1).optional(),
     config: z.record(z.string(), z.unknown()).optional(),
     locked: z.boolean().optional(),
-    appearance: appearanceSchema.partial().optional(),
+    /** `overrides` substitui os ajustes do card por inteiro. */
+    appearance: z
+      .object({
+        themeId: z.string().min(1).max(100).optional(),
+        overrides: styleOverridesSchema.optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

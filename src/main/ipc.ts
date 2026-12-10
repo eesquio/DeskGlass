@@ -1,6 +1,7 @@
 import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { z } from 'zod';
 import { cardPatchSchema } from '@shared/cards';
+import { appearanceStyleSchema, themeNameSchema } from '@shared/appearance';
 import { settingsSchema } from '@shared/config';
 import type { InvokeChannels, SendChannels } from '@shared/ipc';
 
@@ -17,6 +18,10 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'settings:update': z.tuple([settingsSchema.partial().strict()]) as z.ZodType<
     InvokeChannels['settings:update']['args']
   >,
+  'themes:save': z.tuple([themeNameSchema, appearanceStyleSchema]),
+  'themes:rename': z.tuple([cardId, themeNameSchema]),
+  'themes:remove': z.tuple([cardId]),
+  'themes:apply-all': z.tuple([cardId]),
   'ui:set-edit-mode': z.tuple([z.boolean()]),
   'ui:open-settings': z.union([z.tuple([]), z.tuple([cardId])]) as z.ZodType<
     InvokeChannels['ui:open-settings']['args']

@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import type { CustomTheme } from '@shared/appearance';
 import type { AppSettings, CardInstance, ConfigDocument } from '@shared/config';
 import type { DocumentRepository } from '../storage/repository';
 
@@ -20,6 +21,10 @@ export class AppState extends EventEmitter<{ changed: [] }> {
 
   get cards(): readonly CardInstance[] {
     return this.doc.cards;
+  }
+
+  get themes(): readonly CustomTheme[] {
+    return this.doc.themes;
   }
 
   get settings(): AppSettings {
@@ -56,6 +61,12 @@ export class AppState extends EventEmitter<{ changed: [] }> {
 
   updateSettings(patch: Partial<AppSettings>): void {
     this.commit({ ...this.doc, settings: { ...this.doc.settings, ...patch } });
+  }
+
+  /** Alteração arbitrária do documento (ex.: operações puras de shared/themes.ts). */
+  update(fn: (doc: ConfigDocument) => ConfigDocument): void {
+    const next = fn(this.doc);
+    if (next !== this.doc) this.commit(next);
   }
 
   setEditMode(on: boolean): void {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyCardPatch,
+  cardPatchSchema,
   cardDisplayNames,
   createCard,
   currentCardSize,
@@ -30,7 +31,7 @@ describe('createCard', () => {
       widgetType: 'clock',
       layout: 'digital',
       config: { a: 1 },
-      appearance: { themeId: 'vidro-fosco' },
+      appearance: { themeId: 'vidro-fosco', overrides: {} },
       locked: false,
       placements: {},
       createdAt: 7,
@@ -105,5 +106,36 @@ describe('currentCardSize', () => {
 
   it('sem placements usa o tamanho padrão', () => {
     expect(currentCardSize({ ...baseCard, placements: {} }, fallback)).toEqual(fallback);
+  });
+});
+
+describe('aparência do card', () => {
+  const card = createCard({
+    id: 'c1',
+    widgetType: 'clock',
+    layout: 'digital',
+    config: {},
+    now: 1,
+    themeId: 'neon',
+  });
+
+  it('card novo usa o tema pedido, sem ajustes', () => {
+    expect(card.appearance).toEqual({ themeId: 'neon', overrides: {} });
+  });
+
+  it('patch troca o tema e substitui os ajustes por inteiro', () => {
+    const a = applyCardPatch(card, { appearance: { overrides: { radius: 4, opacity: 0.5 } } });
+    const b = applyCardPatch(a, { appearance: { themeId: 'claro', overrides: { radius: 8 } } });
+    expect(b.appearance).toEqual({ themeId: 'claro', overrides: { radius: 8 } });
+  });
+
+  it('o schema do patch recusa campos desconhecidos e valores fora dos limites', () => {
+    expect(cardPatchSchema.safeParse({ appearance: { foo: 1 } }).success).toBe(false);
+    expect(cardPatchSchema.safeParse({ appearance: { overrides: { opacity: 3 } } }).success).toBe(
+      false,
+    );
+    expect(
+      cardPatchSchema.safeParse({ appearance: { overrides: { background: 'red' } } }).success,
+    ).toBe(false);
   });
 });
