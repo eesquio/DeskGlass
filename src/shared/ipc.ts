@@ -1,5 +1,6 @@
 import type { AppearanceStyle, CustomTheme } from './appearance';
 import type { CardPatch } from './cards';
+import type { PlaceResult } from './places';
 import type { AppSettings, CardInstance } from './config';
 
 /** Estado que os renderers enxergam. */
@@ -32,6 +33,8 @@ export interface InvokeChannels {
   'themes:remove': { args: [id: string]; result: boolean };
   /** Pede confirmação; retorna true se o tema foi aplicado a todos os cards. */
   'themes:apply-all': { args: [themeId: string]; result: boolean };
+  /** Busca cidades no geocoding do Open-Meteo (rejeita sem conexão). */
+  'places:search': { args: [query: string]; result: PlaceResult[] };
   'ui:set-edit-mode': { args: [on: boolean]; result: void };
   'ui:open-settings': { args: [cardId?: string]; result: void };
   'app:open-data-folder': { args: []; result: void };
@@ -74,6 +77,7 @@ export const INVOKE_CHANNELS = [
   'themes:rename',
   'themes:remove',
   'themes:apply-all',
+  'places:search',
   'ui:set-edit-mode',
   'ui:open-settings',
   'app:open-data-folder',

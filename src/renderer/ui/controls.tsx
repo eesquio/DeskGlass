@@ -96,3 +96,28 @@ export function ColorField(props: { label: string; value: string; onChange(value
     </label>
   );
 }
+
+/** Campo de texto com rótulo acima. */
+export function TextField(props: {
+  label: string;
+  value: string;
+  onChange(value: string): void;
+  maxLength?: number;
+  placeholder?: string;
+  hint?: ReactNode;
+}) {
+  return (
+    <label className="dg-textfield">
+      <span>{props.label}</span>
+      <input
+        type="text"
+        value={props.value}
+        maxLength={props.maxLength}
+        placeholder={props.placeholder}
+        spellCheck={false}
+        onChange={(e) => props.onChange(e.target.value)}
+      />
+      {props.hint && <small>{props.hint}</small>}
+    </label>
+  );
+}

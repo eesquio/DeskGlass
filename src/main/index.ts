@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { app, dialog, powerMonitor, shell, type WebContents } from 'electron';
+import { app, dialog, net, powerMonitor, shell, type WebContents } from 'electron';
 import { applyCardPatch } from '@shared/cards';
 import type { AppSettings } from '@shared/config';
 import type { AppSnapshot, EventChannels } from '@shared/ipc';
@@ -15,6 +15,7 @@ import { registerIpc } from './ipc';
 import { AppState } from './state/appState';
 import { confirmAction } from './app/confirm';
 import { createThemeHandlers } from './app/themes';
+import { searchPlaces } from './services/places';
 import { newCard } from './state/cardFactory';
 import { createConfigRepository } from './state/configRepository';
 import { CardManager } from './windows/cardManager';
@@ -157,6 +158,7 @@ async function start(): Promise<void> {
       'cards:remove': (e, id) => confirmRemove(e.sender, id),
       'settings:update': (_e, patch) => updateSettings(patch),
       ...createThemeHandlers(state),
+      'places:search': (_e, query) => searchPlaces(net.fetch, query),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),
       'ui:open-settings': (_e, cardId) => openSettings(cardId),
       'app:open-data-folder': () => void shell.openPath(dataDir),

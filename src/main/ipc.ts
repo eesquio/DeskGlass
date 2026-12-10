@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { cardPatchSchema } from '@shared/cards';
 import { appearanceStyleSchema, themeNameSchema } from '@shared/appearance';
 import { settingsSchema } from '@shared/config';
+import { placeQuerySchema } from '@shared/places';
 import type { InvokeChannels, SendChannels } from '@shared/ipc';
 
 const cardId = z.string().min(1).max(100);
@@ -22,6 +23,7 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'themes:rename': z.tuple([cardId, themeNameSchema]),
   'themes:remove': z.tuple([cardId]),
   'themes:apply-all': z.tuple([cardId]),
+  'places:search': z.tuple([placeQuerySchema]),
   'ui:set-edit-mode': z.tuple([z.boolean()]),
   'ui:open-settings': z.union([z.tuple([]), z.tuple([cardId])]) as z.ZodType<
     InvokeChannels['ui:open-settings']['args']

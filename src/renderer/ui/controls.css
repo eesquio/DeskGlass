@@ -212,3 +212,151 @@
   font-variant-numeric: tabular-nums;
   color: var(--s-muted, #9aa1b2);
 }
+
+/* ---------- Campo de texto ---------- */
+.dg-textfield {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+}
+
+.dg-textfield input,
+.dg-input {
+  max-width: 320px;
+  padding: 6px 10px;
+  border: 1px solid var(--s-line, #2c303c);
+  border-radius: 8px;
+  background: var(--s-surface-2, #262a35);
+  color: var(--s-text, #eceef4);
+  font: inherit;
+}
+
+.dg-textfield input:focus,
+.dg-input:focus {
+  outline: 2px solid var(--s-focus, #b9c3ff);
+  outline-offset: 1px;
+}
+
+.dg-textfield small {
+  font-size: 12.5px;
+  color: var(--s-muted, #9aa1b2);
+}
+
+/* ---------- Botões dos painéis ---------- */
+.dg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--s-line, #2c303c);
+  border-radius: 8px;
+  background: var(--s-surface-2, #262a35);
+  color: var(--s-text, #eceef4);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dg-btn:hover {
+  border-color: #3d4252;
+}
+
+.dg-btn--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--s-muted, #9aa1b2);
+}
+
+.dg-btn--quiet:hover {
+  color: var(--s-text, #eceef4);
+  background: var(--s-surface-2, #262a35);
+}
+
+.dg-btn:focus-visible {
+  outline: 2px solid var(--s-focus, #b9c3ff);
+  outline-offset: 1px;
+}
+
+/* ---------- Busca de cidades ---------- */
+.dg-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 460px);
+}
+
+.dg-search__box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--s-line, #2c303c);
+  border-radius: 8px;
+  background: var(--s-surface-2, #262a35);
+  color: var(--s-muted, #9aa1b2);
+}
+
+.dg-search__box:focus-within {
+  outline: 2px solid var(--s-focus, #b9c3ff);
+  outline-offset: 1px;
+}
+
+.dg-search__box input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--s-text, #eceef4);
+  font: inherit;
+  outline: none;
+}
+
+.dg-search__msg {
+  font-size: 12.5px;
+  color: var(--s-muted, #9aa1b2);
+}
+
+.dg-search__msg.is-warn {
+  color: var(--s-warn, #ffc36b);
+}
+
+.dg-search__results {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--s-line, #2c303c);
+  border-radius: 10px;
+  background: var(--s-surface, #1d2029);
+}
+
+.dg-search__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--s-text, #eceef4);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dg-search__item:hover,
+.dg-search__item:focus-visible {
+  background: var(--s-surface-2, #262a35);
+  outline: none;
+}
+
+.dg-search__item small {
+  font-size: 12px;
+  color: var(--s-muted, #9aa1b2);
+}

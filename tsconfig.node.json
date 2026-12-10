@@ -10,6 +10,7 @@
     "src/preload/**/*",
     "src/shared/**/*",
     "src/widgets/*/manifest.ts",
+    "src/widgets/*/logic.ts",
     "src/widgets/manifest.ts",
     "src/widgets/manifests.ts",
     "src/widgets/config.ts",

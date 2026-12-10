@@ -1,0 +1,213 @@
+/* Relógio mundial. Tamanhos em unidades do contêiner (o card inteiro). */
+.wc {
+  height: 100%;
+  box-sizing: border-box;
+  font-family: var(--dg-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.wc__daynight {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.wc__daynight.is-day {
+  color: var(--dg-accent);
+}
+
+.wc__daynight.is-night {
+  color: var(--dg-muted);
+}
+
+.wc__meta {
+  display: inline-flex;
+  gap: 0.5em;
+  color: var(--dg-muted);
+  white-space: nowrap;
+}
+
+.wc__day {
+  color: var(--dg-accent);
+}
+
+.wc__time {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.wc__colon {
+  opacity: 0.6;
+}
+
+.wc__period {
+  margin-left: 0.25em;
+  font-size: 0.45em;
+  font-weight: 500;
+  color: var(--dg-muted);
+}
+
+/* ---------- Lista ---------- */
+.wc--list {
+  display: grid;
+  grid-template-rows: repeat(var(--n), 1fr);
+  padding: 4% 7%;
+}
+
+.wc__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 0;
+  font-size: calc(var(--dg-font-scale, 1) * min(calc(100cqh / var(--n) * 0.24), 6.2cqw));
+}
+
+.wc__row + .wc__row {
+  border-top: 1px solid var(--dg-line);
+}
+
+.wc__row .wc__daynight {
+  font-size: 1.15em;
+}
+
+.wc__label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.wc__label .wc__name {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wc__label .wc__meta {
+  font-size: 0.78em;
+}
+
+.wc__row .wc__time {
+  font-size: 1.9em;
+}
+
+/* ---------- Colunas e analógicos ---------- */
+.wc--cols {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  padding: 5% 3%;
+}
+
+.wc__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  min-width: 0;
+  font-size: calc(var(--dg-font-scale, 1) * min(13cqh, calc(100cqw / var(--n) * 0.11)));
+}
+
+.wc__col + .wc__col {
+  border-left: 1px solid var(--dg-line);
+}
+
+.wc__col .wc__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wc__col .wc__time {
+  font-size: 2.6em;
+  line-height: 1.1;
+}
+
+.wc__col .wc__meta {
+  font-size: 0.85em;
+}
+
+.wc--analog .wc__col {
+  gap: 0.35em;
+  font-size: calc(var(--dg-font-scale, 1) * min(8.5cqh, calc(100cqw / var(--n) * 0.1)));
+}
+
+.wc__face {
+  width: min(58cqh, calc(100cqw / var(--n) * 0.62));
+  height: min(58cqh, calc(100cqw / var(--n) * 0.62));
+}
+
+.wc__dial {
+  fill: var(--dg-fill);
+  stroke: var(--dg-line);
+  stroke-width: 1.5;
+}
+
+.wc__face.is-night .wc__dial {
+  fill: color-mix(in srgb, black 28%, transparent);
+}
+
+.wc__tick {
+  stroke: var(--dg-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.wc__hand {
+  stroke: var(--dg-text);
+  stroke-linecap: round;
+}
+
+.wc__hand--hour {
+  stroke-width: 5;
+}
+
+.wc__hand--minute {
+  stroke-width: 3.2;
+}
+
+.wc__pin {
+  fill: var(--dg-accent);
+}
+
+/* ---------- Painel de configuração ---------- */
+.wc-places {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0 14px;
+}
+
+.wc-places__title {
+  font-weight: 500;
+}
+
+.wc-places__empty {
+  font-size: 12.5px;
+  color: var(--s-muted, #9aa1b2);
+}
+
+.wc-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.wc-place .dg-input {
+  width: 180px;
+}
+
+.wc-place__zone {
+  font-size: 12.5px;
+  color: var(--s-muted, #9aa1b2);
+}
