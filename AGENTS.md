@@ -69,5 +69,13 @@ Antes de encerrar uma fase: também `npm run dist` e o checklist manual de `docs
 ## Dados do usuário
 
 - Pasta: `%APPDATA%\DeskGlass\` (`app.getPath('userData')`). Em desenvolvimento: `%APPDATA%\DeskGlass-dev\`.
-- `config.json` (configurações, cards e temas), `backups/` (rotativos), `data/*.json` por domínio
-  (`data/weather-cache.json`: último clima de cada cidade). Todos com `schemaVersion`.
+- `config.json` (configurações, cards e temas), `backups/` (rotativos), `data/*.json` por domínio.
+  Todos com `schemaVersion`.
+- Conteúdo de widgets: um `DataDomain` por arquivo (`src/widgets/<id>/main.ts` exporta `dataDomain`).
+  Por card (chave = id do card): `notes`, `tasks`, `shopping`, `countdown`, `timer`. Do app todo:
+  `reminders`, `agenda`. Mais `weather-cache.json` (último clima de cada cidade).
+- Renderers mandam **operações** (`data:mutate`), nunca o documento: o principal valida com zod,
+  aplica o redutor puro, valida o resultado, grava e transmite (`data:changed`).
+- Avisos com hora marcada (lembretes, fim de timer) passam pelo `AlertScheduler` do principal
+  (espera máxima de 60 s, reavalia ao retomar/desbloquear/mudar o relógio); o domínio informa os
+  avisos pendentes (`alerts`) e registra o disparo (`fire`), gravado na hora.

@@ -4,6 +4,48 @@ Todas as mudanças relevantes do DeskGlass. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-10
+
+Fase 3: widgets de produtividade, com o conteúdo guardado com segurança e avisos confiáveis.
+
+### Adicionado
+
+- Widget Bloco de notas: várias notas por card (abas, folha única ou lista ao lado), salvamento
+  automático enquanto digita e ao sair do campo, copiar a nota e colar no cursor. Apagar uma nota
+  com texto pede confirmação.
+- Widget Tarefas: adicionar, editar com clique duplo, marcar, excluir (dois cliques), reordenar
+  arrastando pela alça ou com Alt+↑/↓, concluídas recolhíveis; modelos lista, compacta e cartões.
+- Widget Lista de compras: quantidade opcional, comprados no fim, "Limpar comprados" com
+  confirmação; repetir um item atualiza a quantidade em vez de duplicar.
+- Widget Lembretes: data e hora, repetição diária, semanal, mensal (dia 31 vira o último dia dos
+  meses curtos) ou anual (29/2 vira 28/2 nos anos comuns), notificação do Windows e som opcional.
+  Cadastro no painel do card; modelos próximos e lista completa.
+- Agendador de avisos no processo principal: espera no máximo 60 s entre verificações, reavalia ao
+  retomar da suspensão, desbloquear ou mudar o relógio; aviso atrasado aparece uma vez dizendo
+  para quando era e nunca se repete ao reiniciar.
+- Widget Contagem regressiva: vários eventos por card, dias de calendário até a data, horas e
+  minutos nas últimas 24 h, eventos anuais; modelos lista e destaque.
+- Widget Cronômetro e Pomodoro: cronômetro, timer e Pomodoro (foco, pausas curta e longa, ciclos,
+  próxima etapa automática opcional); o tempo vem do relógio e sobrevive a reinício; aviso no fim
+  com notificação e som opcional; modelos digital e anel de progresso.
+- Widget Agenda do dia: compromissos com início e fim opcionais, local e observação; dia inteiro
+  primeiro, em andamento e próximo destacados, navegação entre os dias; modelos lista e linha do
+  tempo. A estrutura de fontes já prevê o Google Calendar.
+- Digitação nos cards de notas, tarefas e compras sem tirá-los do fundo nem colocá-los no Alt+Tab.
+- Remover um card diz o que será apagado junto com ele.
+
+### Alterado
+
+- O conteúdo dos widgets fica em `data\<assunto>.json`, cada arquivo com `schemaVersion`,
+  gravação atômica e cópias de segurança próprias; `config.json` continua na versão 2.
+
+### Segurança e privacidade
+
+- Corretor ortográfico desligado em todas as janelas: o do Chromium baixaria dicionários da
+  internet, uma chamada de rede fora do Open-Meteo.
+- A área de transferência é lida e escrita só pelo processo principal, e só quando você toca em
+  copiar ou colar num card; nada vai para a nuvem.
+
 ## [0.2.0] - 2026-12-10
 
 Fase 2: personalização visual completa, Relógio mundial e Clima.

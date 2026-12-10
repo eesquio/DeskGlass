@@ -4,7 +4,7 @@ Widgets em cards de vidro na área de trabalho do Windows 11. Os cards ficam atr
 continuam visíveis com Win+D, guardam posição e tamanho por monitor e não atrapalham o clique
 nos ícones da área de trabalho.
 
-Versão atual: **0.2.0** (Fase 2 de 6). Veja o [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.3.0** (Fase 3 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## O que já funciona
 
@@ -14,6 +14,22 @@ Versão atual: **0.2.0** (Fase 2 de 6). Veja o [CHANGELOG](CHANGELOG.md).
   "ontem" e indicação de dia ou noite. Modelos lista, colunas e analógicos.
 - **Clima** pelo Open-Meteo: temperatura atual, previsão de 5 dias, nascer e pôr do sol e fase da
   lua, em °C ou °F. Sem internet, mostra o último dado com o aviso "Sem conexão. Dados de HH:MM".
+- **Bloco de notas**: várias notas por card em abas, folha única ou lista ao lado; salva sozinho
+  enquanto você digita, com botões de copiar a nota e colar no cursor.
+- **Tarefas**: adicionar, editar (clique duplo), marcar, excluir, reordenar arrastando ou com
+  Alt+↑/↓, concluídas recolhíveis.
+- **Lista de compras**: itens com quantidade opcional, marcar como comprado e "Limpar comprados"
+  (com confirmação). Repetir um item atualiza a quantidade em vez de duplicar.
+- **Lembretes** com data e hora, repetição diária, semanal, mensal ou anual (aniversários),
+  notificação do Windows e som opcional. Funcionam com o app aberto por dias, com o PC suspenso ou
+  desligado na hora (avisa uma vez ao voltar, dizendo para quando era) e não se repetem ao
+  reiniciar.
+- **Contagem regressiva**: vários eventos por card, dias de calendário até a data (horas e minutos
+  nas últimas 24 h), eventos anuais; modelos lista e destaque.
+- **Cronômetro, Timer e Pomodoro**: iniciar, pausar, zerar e pular etapa; ciclos de foco e pausa
+  configuráveis; aviso no fim mesmo com os cards ocultos; o tempo continua certo após reiniciar.
+- **Agenda do dia**: compromissos cadastrados no app, em lista ou linha do tempo, com o que está em
+  andamento e navegação entre os dias.
 - **Aparência** por card: cor e opacidade do fundo, desfoque do Windows (Vidro ou Acrílico), cor
   do texto e de destaque, cantos, borda, sombra ou brilho, fonte e tamanho do texto, com
   pré-visualização ao vivo de cada modelo.
@@ -29,7 +45,7 @@ Versão atual: **0.2.0** (Fase 2 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## Instalação
 
-Execute `DeskGlass-Setup-0.2.0.exe`. A instalação é por usuário (não pede administrador) e cria um
+Execute `DeskGlass-Setup-0.3.0.exe`. A instalação é por usuário (não pede administrador) e cria um
 atalho no menu Iniciar. O instalador ainda não é assinado digitalmente; o Windows SmartScreen pode
 pedir confirmação ("Mais informações" → "Executar assim mesmo").
 
@@ -38,7 +54,11 @@ Para desinstalar: Configurações do Windows → Aplicativos → DeskGlass. Seus
 ## Seus dados
 
 - Ficam em `%APPDATA%\DeskGlass\`: `config.json` (cards, temas e configurações), a pasta
-  `backups\` e `data\weather-cache.json` (último clima de cada cidade, para abrir sem internet).
+  `backups\` e a pasta `data\`, um arquivo por assunto: `notes.json`, `tasks.json`,
+  `shopping.json`, `reminders.json`, `countdown.json`, `timer.json`, `agenda.json` e
+  `weather-cache.json` (último clima de cada cidade, para abrir sem internet).
+- Remover um card pede confirmação e diz o que será apagado junto ("3 notas", "5 tarefas").
+  Lembretes e compromissos são do app todo: remover o card não os apaga.
 - Ao atualizar da 0.1.0, o `config.json` é convertido sozinho para o novo formato, sem perder cards
   nem posições; a versão anterior fica guardada em `backups\`.
 - Toda gravação é atômica (arquivo temporário + troca) e há cópias de segurança automáticas.
