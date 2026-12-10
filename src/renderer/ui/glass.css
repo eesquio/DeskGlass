@@ -164,6 +164,8 @@
 .dg-preview {
   position: relative;
   flex: none;
+  /* Igual ao card de verdade, mesmo dentro de botões (miniaturas), que centralizam o texto. */
+  text-align: start;
 }
 
 .dg-preview__surface {

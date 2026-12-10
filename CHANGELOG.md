@@ -13,7 +13,7 @@ Fase 2: personalização visual completa, Relógio mundial e Clima.
 - Aparência por card: cor e opacidade do fundo, desfoque do Windows (Nenhum, Vidro ou Acrílico),
   cor do texto e de destaque, cantos, espessura e cor da borda, sombra (suave, forte) ou brilho,
   fonte (sistema, geométrica, serifada, monoespaçada, manuscrita) e tamanho do texto. Cada ajuste
-  mostra o que mudou em relação ao tema e pode voltar ao tema com um clique.
+  alterado é marcado em relação ao tema, e o card volta ao tema com um clique.
 - Temas prontos: Vidro fosco, Escuro, Claro, Neon e Minimalista, com miniaturas ao vivo.
 - Temas próprios: salvar os ajustes de um card como tema, renomear e apagar (com confirmação; os
   cards que o usavam voltam ao Vidro fosco mantendo os próprios ajustes).
