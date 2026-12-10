@@ -1,0 +1,153 @@
+/* Tamanhos em unidades de container (cqw/cqh/cqmin): o relógio acompanha o tamanho do card. */
+.clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-family: var(--dg-font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ---------- Digital / minimalista ---------- */
+.clock__time {
+  font-size: min(58cqh, 27cqw);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.clock__colon {
+  opacity: 0.75;
+  margin: 0 0.02em;
+}
+
+.clock__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15em;
+  margin-left: 0.35em;
+  font-size: min(20cqh, 9cqw);
+  font-weight: 500;
+  color: var(--dg-muted);
+}
+
+.clock__period {
+  font-size: 0.8em;
+  letter-spacing: 0.06em;
+}
+
+.clock--minimalista .clock__time {
+  font-size: min(82cqh, 34cqw);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+}
+
+.clock--minimalista .clock__colon {
+  opacity: 0.45;
+}
+
+.clock--minimalista .clock__side {
+  font-weight: 300;
+}
+
+/* ---------- Analógico ---------- */
+.clock--analog {
+  padding: 6%;
+  box-sizing: border-box;
+}
+
+.clock__face {
+  width: min(100cqw - 12%, 100cqh - 12%);
+  height: min(100cqw - 12%, 100cqh - 12%);
+  overflow: visible;
+}
+
+.clock__dial {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1.5;
+}
+
+.clock__tick {
+  stroke: var(--dg-muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.clock__tick--major {
+  stroke: var(--dg-text);
+  stroke-width: 3;
+  opacity: 0.9;
+}
+
+.clock__hand {
+  stroke: var(--dg-text);
+  stroke-linecap: round;
+}
+
+.clock__hand--hour {
+  stroke-width: 6;
+}
+
+.clock__hand--minute {
+  stroke-width: 4;
+}
+
+.clock__hand--second {
+  stroke: var(--dg-accent);
+  stroke-width: 1.6;
+}
+
+.clock__pin {
+  fill: var(--dg-accent);
+}
+
+/* ---------- Flip ---------- */
+.clock--flip {
+  gap: 2cqw;
+}
+
+.flip__group {
+  perspective: 400px;
+}
+
+.flip__card {
+  display: inline-block;
+  padding: 0.06em 0.12em;
+  border-radius: 0.14em;
+  font-size: min(56cqh, 22cqw);
+  font-weight: 600;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.1) 0 49.5%,
+      rgba(0, 0, 0, 0.35) 49.5% 50.5%,
+      rgba(255, 255, 255, 0.04) 50.5%
+    ),
+    rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform-origin: 50% 50%;
+  animation: flip-in 420ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.flip__sep {
+  font-size: min(48cqh, 19cqw);
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.flip__period {
+  align-self: flex-end;
+  margin-bottom: 0.4em;
+  font-size: min(16cqh, 7cqw);
+  color: var(--dg-muted);
+}
+
+@keyframes flip-in {
+  from {
+    transform: rotateX(-90deg);
+    opacity: 0.4;
+  }
+}
