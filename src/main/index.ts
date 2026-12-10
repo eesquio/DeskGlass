@@ -16,6 +16,8 @@ import { AppState } from './state/appState';
 import { confirmAction } from './app/confirm';
 import { createThemeHandlers } from './app/themes';
 import { searchPlaces } from './services/places';
+import { WeatherService, createWeatherCache } from './services/weatherService';
+import { weatherLocations } from '@widgets/weather/main';
 import { newCard } from './state/cardFactory';
 import { createConfigRepository } from './state/configRepository';
 import { CardManager } from './windows/cardManager';
@@ -71,8 +73,22 @@ async function start(): Promise<void> {
     }
   }
 
+  // Clima: uma requisição por cidade em uso, pausada com os cards ocultos.
+  const weather = new WeatherService({
+    fetchFn: net.fetch,
+    cache: createWeatherCache(dataDir),
+    onChange: (entries) => broadcast('weather:changed', entries),
+  });
+  await weather.init();
+  const syncWeather = () => {
+    weather.setActive(state.settings.cardsVisible);
+    weather.setLocations(weatherLocations(state.cards));
+  };
+  syncWeather();
+
   state.on('changed', () => {
     cards.sync();
+    syncWeather();
     broadcast('state:changed', snapshot());
   });
 
@@ -159,6 +175,7 @@ async function start(): Promise<void> {
       'settings:update': (_e, patch) => updateSettings(patch),
       ...createThemeHandlers(state),
       'places:search': (_e, query) => searchPlaces(net.fetch, query),
+      'weather:get': () => weather.entries(),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),
       'ui:open-settings': (_e, cardId) => openSettings(cardId),
       'app:open-data-folder': () => void shell.openPath(dataDir),
@@ -182,6 +199,7 @@ async function start(): Promise<void> {
       // Se o Windows destruiu janelas de card (ex.: junto com o Explorer), o host as reabre.
       broadcast('state:changed', snapshot());
       broadcast('clock:refresh');
+      weather.wake();
     }, 1500);
   };
   powerMonitor.on('resume', refreshDesktop);
@@ -217,7 +235,8 @@ async function start(): Promise<void> {
   app.on('before-quit', (event) => {
     if (flushed) return;
     event.preventDefault();
-    void state.flush().finally(() => {
+    weather.dispose();
+    void Promise.allSettled([state.flush(), weather.flush()]).finally(() => {
       flushed = true;
       app.quit();
     });

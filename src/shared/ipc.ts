@@ -2,6 +2,7 @@ import type { AppearanceStyle, CustomTheme } from './appearance';
 import type { CardPatch } from './cards';
 import type { PlaceResult } from './places';
 import type { AppSettings, CardInstance } from './config';
+import type { WeatherEntries } from './weather';
 
 /** Estado que os renderers enxergam. */
 export interface AppSnapshot {
@@ -35,6 +36,8 @@ export interface InvokeChannels {
   'themes:apply-all': { args: [themeId: string]; result: boolean };
   /** Busca cidades no geocoding do Open-Meteo (rejeita sem conexão). */
   'places:search': { args: [query: string]; result: PlaceResult[] };
+  /** Clima das cidades em uso pelos cards. */
+  'weather:get': { args: []; result: WeatherEntries };
   'ui:set-edit-mode': { args: [on: boolean]; result: void };
   'ui:open-settings': { args: [cardId?: string]; result: void };
   'app:open-data-folder': { args: []; result: void };
@@ -53,6 +56,7 @@ export interface EventChannels {
   /** Retomou da suspensão, desbloqueou ou o horário mudou: relógios devem se atualizar. */
   'clock:refresh': [];
   'settings:select-card': [id: string];
+  'weather:changed': [entries: WeatherEntries];
 }
 
 export interface DeskglassApi {
@@ -78,6 +82,7 @@ export const INVOKE_CHANNELS = [
   'themes:remove',
   'themes:apply-all',
   'places:search',
+  'weather:get',
   'ui:set-edit-mode',
   'ui:open-settings',
   'app:open-data-folder',
@@ -93,4 +98,5 @@ export const EVENT_CHANNELS = [
   'state:changed',
   'clock:refresh',
   'settings:select-card',
+  'weather:changed',
 ] as const satisfies readonly (keyof EventChannels)[];

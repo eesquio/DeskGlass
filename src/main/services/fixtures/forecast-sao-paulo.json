@@ -1,0 +1,71 @@
+{
+  "latitude": -23.585238,
+  "longitude": -46.659637,
+  "generationtime_ms": 0.7582902908325195,
+  "utc_offset_seconds": -10800,
+  "timezone": "America/Sao_Paulo",
+  "timezone_abbreviation": "GMT-3",
+  "elevation": 739.0,
+  "current_units": {
+    "time": "iso8601",
+    "interval": "seconds",
+    "temperature_2m": "°C",
+    "apparent_temperature": "°C",
+    "relative_humidity_2m": "%",
+    "weather_code": "wmo code",
+    "is_day": "",
+    "wind_speed_10m": "km/h"
+  },
+  "current": {
+    "time": "2026-12-10T18:00",
+    "interval": 900,
+    "temperature_2m": 25.1,
+    "apparent_temperature": 27.4,
+    "relative_humidity_2m": 72,
+    "weather_code": 3,
+    "is_day": 1,
+    "wind_speed_10m": 9.8
+  },
+  "daily_units": {
+    "time": "iso8601",
+    "weather_code": "wmo code",
+    "temperature_2m_max": "°C",
+    "temperature_2m_min": "°C",
+    "sunrise": "iso8601",
+    "sunset": "iso8601",
+    "precipitation_probability_max": "%"
+  },
+  "daily": {
+    "time": [
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    "weather_code": [53, 80, 95, 95, 81, 95, 95],
+    "temperature_2m_max": [25.9, 28.1, 28.8, 29.8, 30.8, 30.4, 25.8],
+    "temperature_2m_min": [19.6, 20.0, 20.3, 20.6, 19.9, 21.3, 19.6],
+    "sunrise": [
+      "2026-12-10T05:12",
+      "2026-12-11T05:12",
+      "2026-12-12T05:13",
+      "2026-12-13T05:13",
+      "2026-12-14T05:13",
+      "2026-12-15T05:14",
+      "2026-12-16T05:14"
+    ],
+    "sunset": [
+      "2026-12-10T18:46",
+      "2026-12-11T18:46",
+      "2026-12-12T18:47",
+      "2026-12-13T18:48",
+      "2026-12-14T18:48",
+      "2026-12-15T18:49",
+      "2026-12-16T18:49"
+    ],
+    "precipitation_probability_max": [88, 92, 100, 89, 71, 91, 96]
+  }
+}

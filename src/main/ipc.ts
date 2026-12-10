@@ -24,6 +24,7 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'themes:remove': z.tuple([cardId]),
   'themes:apply-all': z.tuple([cardId]),
   'places:search': z.tuple([placeQuerySchema]),
+  'weather:get': z.tuple([]),
   'ui:set-edit-mode': z.tuple([z.boolean()]),
   'ui:open-settings': z.union([z.tuple([]), z.tuple([cardId])]) as z.ZodType<
     InvokeChannels['ui:open-settings']['args']

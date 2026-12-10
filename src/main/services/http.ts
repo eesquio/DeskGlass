@@ -30,13 +30,26 @@ export function assertAllowedUrl(url: string): URL {
   return parsed;
 }
 
+/** A requisição não chegou ao servidor (sem internet, DNS, tempo esgotado). */
+export class NetworkError extends Error {
+  constructor(cause: unknown) {
+    super(`Sem conexão: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    this.name = 'NetworkError';
+  }
+}
+
 export async function fetchJson(
   fetchFn: FetchFn,
   url: string,
   timeoutMs = 10_000,
 ): Promise<unknown> {
   const allowed = assertAllowedUrl(url);
-  const response = await fetchFn(allowed.toString(), { signal: AbortSignal.timeout(timeoutMs) });
+  let response: Awaited<ReturnType<FetchFn>>;
+  try {
+    response = await fetchFn(allowed.toString(), { signal: AbortSignal.timeout(timeoutMs) });
+  } catch (error) {
+    throw new NetworkError(error);
+  }
   if (!response.ok) throw new Error(`Open-Meteo respondeu HTTP ${response.status}`);
   return response.json();
 }
