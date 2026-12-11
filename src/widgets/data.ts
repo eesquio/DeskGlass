@@ -61,6 +61,8 @@ export interface DataDomain<D = unknown, Op = unknown> {
   removeCard?(doc: D, cardId: string, ctx: RemovalContext): D;
   /** O que será apagado junto com o card ("3 notas"), ou null se nada. */
   describeCard?(doc: D, cardId: string, ctx: RemovalContext): string | null;
+  /** Cópias de segurança mantidas (padrão 10). 0 = nenhuma: dado que não deve sobrar no disco. */
+  keepBackups?: number;
   alerts?(doc: D, ctx: AlertContext): DueAlert[];
   /** Registra que o alerta `key` disparou (para não disparar de novo). */
   fire?(doc: D, key: string, firedAt: number, ctx: AlertContext): D;

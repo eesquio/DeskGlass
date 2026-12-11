@@ -12,6 +12,10 @@ doc = applyClipboardOp(doc, { type: 'capture', text: 'b' }, ctx);
 doc = applyClipboardOp(doc, { type: 'pin', id: doc.items[0]!.id, pinned: true }, ctx);
 
 describe('domínio do histórico da área de transferência', () => {
+  it('não guarda cópias de segurança: "Limpar" e remover o card apagam de verdade', () => {
+    expect(dataDomain.keepBackups).toBe(0);
+  });
+
   it('remover o último card de histórico apaga tudo, inclusive os fixados, e avisa antes', () => {
     const cards = [card('h1', 'clipboard'), card('n1', 'notes')];
     expect(dataDomain.describeCard!(doc, 'h1', { cards })).toBe(

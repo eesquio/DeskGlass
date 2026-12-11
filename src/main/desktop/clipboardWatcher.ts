@@ -1,5 +1,5 @@
 import { clipboard, type BrowserWindow } from 'electron';
-import { PRIVATE_CLIPBOARD_FORMATS, isPrivateClipboard } from '@shared/clipboardPolicy';
+import { PRIVATE_CLIPBOARD_FORMATS, readClipboardSafely } from '@shared/clipboardPolicy';
 import { hwndOf } from './desktopIntegration';
 import * as win32 from './win32';
 
@@ -33,13 +33,18 @@ export function watchClipboard(
 ): () => void {
   const hwnd = hwndOf(host);
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let stopped = false;
 
   const read = async () => {
     timer = null;
     try {
-      if (isPrivateClipboard(readMarks(hwnd))) return;
-      const text = await clipboard.readText();
-      if (text) onText(text);
+      const text = await readClipboardSafely({
+        sequence: win32.clipboardSequence,
+        marks: () => readMarks(hwnd),
+        readText: () => clipboard.readText(),
+      });
+      // Parou durante a leitura (último card de histórico removido): não guarda mais nada.
+      if (text && !stopped) onText(text);
     } catch (error) {
       onError(error);
     }
@@ -54,6 +59,7 @@ export function watchClipboard(
   }
 
   return () => {
+    stopped = true;
     if (timer) clearTimeout(timer);
     host.unhookWindowMessage(win32.WM_CLIPBOARDUPDATE);
     if (!host.isDestroyed()) win32.removeClipboardListener(hwnd);

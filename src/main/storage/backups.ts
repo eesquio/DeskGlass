@@ -42,7 +42,7 @@ export async function latestBackups(sourceFile: string, backupDir: string): Prom
 export interface RotateBackupsOptions {
   sourceFile: string;
   backupDir: string;
-  /** Quantos backups deste documento manter. */
+  /** Quantos backups deste documento manter (0 = nenhum, e apaga os que houver). */
   keep: number;
   now: Date;
 }
@@ -53,6 +53,13 @@ export interface RotateBackupsOptions {
  * Os backups são cópias gerenciadas pelo app; o arquivo do usuário nunca é apagado aqui.
  */
 export async function rotateBackups(opts: RotateBackupsOptions): Promise<string | null> {
+  if (opts.keep <= 0) {
+    // Documento sem cópias de segurança (ex.: histórico da área de transferência, que pode ter
+    // senhas): apaga as que tenham ficado de antes.
+    const old = await latestBackups(opts.sourceFile, opts.backupDir);
+    await Promise.all(old.map((file) => rm(file, { force: true })));
+    return null;
+  }
   if (!(await exists(opts.sourceFile))) return null;
   await mkdir(opts.backupDir, { recursive: true });
   const dest = join(opts.backupDir, `${stemOf(opts.sourceFile)}-${timestamp(opts.now)}.json`);

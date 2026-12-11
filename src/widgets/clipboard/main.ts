@@ -27,7 +27,8 @@ function isLastHistoryCard(cardId: string, ctx: RemovalContext): boolean {
 
 /**
  * `data/clipboard.json`: um histórico só, do app todo. Remover o último card de histórico apaga
- * o histórico inteiro (o diálogo de remoção diz quantos itens); os ajustes ficam.
+ * o histórico inteiro (o diálogo de remoção diz quantos itens); os ajustes ficam. Sem cópias de
+ * segurança: o que for limpo não pode sobrar em `backups/`.
  */
 export const dataDomain: DataDomain<ClipboardDoc, ClipboardOp> = {
   id: 'clipboard',
@@ -35,6 +36,7 @@ export const dataDomain: DataDomain<ClipboardDoc, ClipboardOp> = {
   schema: clipboardDocSchema,
   opSchema: clipboardOpSchema,
   defaults: emptyClipboard,
+  keepBackups: 0,
   migrations: [{ from: 0, migrate: () => ({ settings: { ...DEFAULT_SETTINGS }, items: [] }) }],
   apply: applyClipboardOp,
   describeCard(doc, cardId, ctx) {

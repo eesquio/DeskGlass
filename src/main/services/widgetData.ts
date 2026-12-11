@@ -17,6 +17,7 @@ export function createDomainRepository(
     migrations: domain.migrations,
     schema: domain.schema,
     defaults: () => domain.defaults(),
+    ...(domain.keepBackups !== undefined && { keepBackups: domain.keepBackups }),
   });
 }
 

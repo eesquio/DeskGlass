@@ -206,6 +206,15 @@ const IsClipboardFormatAvailable = guard(
   user32.func('bool __stdcall IsClipboardFormatAvailable(uint32_t format)'),
 );
 
+const GetClipboardSequenceNumber = guard(
+  user32.func('uint32_t __stdcall GetClipboardSequenceNumber()'),
+);
+
+/** Muda a cada nova cópia na área de transferência. */
+export function clipboardSequence(): number {
+  return asNumber(GetClipboardSequenceNumber());
+}
+
 export function addClipboardListener(hwnd: number): boolean {
   return Boolean(AddClipboardFormatListener(hwnd));
 }
