@@ -1,0 +1,169 @@
+/* Disco e rede: barras de uso por unidade e velocidade da conexão, com gráfico de 60 s. */
+.dn {
+  container-type: size;
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  padding: 0.75em 0.85em;
+  font-size: calc(var(--dg-font-scale, 1) * 13px);
+  overflow: hidden;
+}
+
+.dn.is-stale .dn-drives,
+.dn.is-stale .dn-net {
+  opacity: 0.55;
+}
+
+.dn-empty {
+  margin: auto;
+  color: var(--dg-muted);
+  text-align: center;
+}
+
+.dn-stale {
+  color: var(--dg-muted);
+  font-size: 0.85em;
+}
+
+.dn-drives {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dn-drive__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+
+.dn-drive__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dn-drive__free {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.dn-drive__total {
+  margin-top: 0.15em;
+  color: var(--dg-muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dn-bar {
+  height: 0.45em;
+  margin-top: 0.3em;
+  border-radius: 999px;
+  background: var(--dg-line);
+  overflow: hidden;
+}
+
+.dn-bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dg-accent);
+}
+
+.dn-drive.is-warn .dn-bar__fill {
+  background: #f0a43a;
+}
+
+.dn-drive.is-warn .dn-drive__free {
+  color: #f0a43a;
+  font-weight: 600;
+}
+
+.dn-net {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  flex: 1;
+  min-height: 0;
+}
+
+.dn--completo .dn-net {
+  padding-top: 0.6em;
+  border-top: 1px solid var(--dg-line);
+}
+
+.dn-net__rates {
+  display: flex;
+  gap: 1.2em;
+}
+
+.dn-rate {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dn-rate__arrow {
+  font-weight: 700;
+}
+
+.dn-rate.is-rx .dn-rate__arrow {
+  color: var(--dg-accent);
+}
+
+.dn-rate.is-tx .dn-rate__arrow {
+  color: var(--dg-muted);
+}
+
+.dn-rate__value {
+  font-weight: 600;
+}
+
+.dn-net.is-big .dn-net__rates {
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.dn-net.is-big .dn-rate {
+  font-family: var(--dg-font-display);
+  font-size: clamp(1.3em, 13cqh, 2.6em);
+  line-height: 1.1;
+}
+
+.dn-chart {
+  flex: 1;
+  width: 100%;
+  min-height: 2.2em;
+  overflow: visible;
+}
+
+.dn-chart polyline {
+  fill: none;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+.dn-chart__rx {
+  stroke: var(--dg-accent);
+}
+
+.dn-chart__tx {
+  stroke: var(--dg-muted);
+  stroke-dasharray: 3 2;
+}
+
+.dn-net__name {
+  color: var(--dg-muted);
+  font-size: 0.85em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

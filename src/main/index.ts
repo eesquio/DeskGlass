@@ -18,6 +18,8 @@ import { confirmAction } from './app/confirm';
 import { createThemeHandlers } from './app/themes';
 import { searchPlaces } from './services/places';
 import { WeatherService, createWeatherCache } from './services/weatherService';
+import { HelperClient } from './services/helper';
+import { SystemStatsService } from './services/systemStats';
 import { WidgetDataService, createDomainRepository } from './services/widgetData';
 import { AlertScheduler } from './services/alertScheduler';
 import { showAlertNotification } from './services/alerts';
@@ -140,9 +142,29 @@ async function start(): Promise<void> {
   };
   syncWeather();
 
+  // Helper nativo (disco e rede; volume e rádios na Fase 5): iniciado no primeiro pedido.
+  const helper = new HelperClient({
+    executable: join(app.getAppPath(), 'resources', 'native', 'deskglass-helper.exe').replace(
+      'app.asar',
+      'app.asar.unpacked',
+    ),
+    logger: console,
+  });
+  const systemStats = new SystemStatsService({
+    helper,
+    onUpdate: (stats) => broadcast('system:stats', stats),
+    logger: console,
+  });
+  const syncSystemStats = () =>
+    systemStats.setActive(
+      state.settings.cardsVisible && state.cards.some((c) => c.widgetType === 'disknet'),
+    );
+  syncSystemStats();
+
   state.on('changed', () => {
     cards.sync();
     syncWeather();
+    syncSystemStats();
     alerts.reschedule();
     broadcast('state:changed', snapshot());
   });
@@ -236,6 +258,7 @@ async function start(): Promise<void> {
       ...createThemeHandlers(state),
       'places:search': (_e, query) => searchPlaces(net.fetch, query),
       'weather:get': () => weather.entries(),
+      'system:get': () => systemStats.get(),
       'data:get': (_e, domain) => widgetData.get(domain),
       'data:mutate': (_e, domain, op) => widgetData.mutate(domain, op),
       'clipboard:write-text': (_e, text) => clipboard.writeText(text),
@@ -307,6 +330,8 @@ async function start(): Promise<void> {
     if (flushed) return;
     event.preventDefault();
     weather.dispose();
+    systemStats.dispose();
+    helper.dispose();
     alerts.stop();
     void Promise.allSettled([state.flush(), weather.flush(), widgetData.flush()]).finally(() => {
       flushed = true;

@@ -2,6 +2,7 @@ import type { AppearanceStyle, CustomTheme } from './appearance';
 import type { CardPatch } from './cards';
 import type { PlaceResult } from './places';
 import type { AppSettings, CardInstance } from './config';
+import type { SystemStats } from './systemStats';
 import type { WeatherEntries } from './weather';
 
 /** Estado que os renderers enxergam. */
@@ -47,6 +48,8 @@ export interface InvokeChannels {
   'places:search': { args: [query: string]; result: PlaceResult[] };
   /** Clima das cidades em uso pelos cards. */
   'weather:get': { args: []; result: WeatherEntries };
+  /** Última leitura de disco e rede (helper nativo). */
+  'system:get': { args: []; result: SystemStats };
   /** Documento de conteúdo de um domínio (notas, tarefas...), ex.: `data/notes.json`. */
   'data:get': { args: [domain: string]; result: unknown };
   /** Aplica uma operação ao domínio (validada no principal); retorna o documento novo. */
@@ -74,6 +77,8 @@ export interface EventChannels {
   'clock:refresh': [];
   'settings:select-card': [id: string];
   'weather:changed': [entries: WeatherEntries];
+  /** Nova leitura de disco e rede (a cada segundo, só com um card de Disco e rede visível). */
+  'system:stats': [stats: SystemStats];
   'data:changed': [domain: string, doc: unknown];
   /** Um aviso com som disparou: o host toca o sinal (só ele, mesmo com os cards ocultos). */
   'alert:sound': [];
@@ -103,6 +108,7 @@ export const INVOKE_CHANNELS = [
   'themes:apply-all',
   'places:search',
   'weather:get',
+  'system:get',
   'data:get',
   'data:mutate',
   'clipboard:write-text',
@@ -124,6 +130,7 @@ export const EVENT_CHANNELS = [
   'clock:refresh',
   'settings:select-card',
   'weather:changed',
+  'system:stats',
   'data:changed',
   'alert:sound',
 ] as const satisfies readonly (keyof EventChannels)[];

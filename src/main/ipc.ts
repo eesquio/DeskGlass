@@ -25,6 +25,7 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'themes:apply-all': z.tuple([cardId]),
   'places:search': z.tuple([placeQuerySchema]),
   'weather:get': z.tuple([]),
+  'system:get': z.tuple([]),
   'data:get': z.tuple([z.string().min(1).max(40)]),
   // A operação é validada pelo schema do próprio domínio (WidgetDataService).
   'data:mutate': z.tuple([z.string().min(1).max(40), z.unknown()]),
