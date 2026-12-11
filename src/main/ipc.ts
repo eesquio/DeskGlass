@@ -31,6 +31,10 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'data:mutate': z.tuple([z.string().min(1).max(40), z.unknown()]),
   'clipboard:write-text': z.tuple([z.string().max(1_000_000)]),
   'clipboard:read-text': z.tuple([]),
+  'shortcuts:open': z.tuple([cardId, z.string().min(1).max(64)]),
+  'shortcuts:icon': z.tuple([z.string().min(1).max(2048)]),
+  'shortcuts:exists': z.tuple([z.array(z.string().max(2048)).max(60)]),
+  'shortcuts:pick': z.tuple([z.enum(['file', 'folder'])]),
   'ui:confirm': z.tuple([
     z.object({
       title: z.string().max(80),

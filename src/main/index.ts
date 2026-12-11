@@ -1,6 +1,17 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { app, clipboard, dialog, net, powerMonitor, shell, type WebContents } from 'electron';
+import { stat } from 'node:fs/promises';
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  dialog,
+  net,
+  powerMonitor,
+  shell,
+  type OpenDialogOptions,
+  type WebContents,
+} from 'electron';
 import { applyCardPatch } from '@shared/cards';
 import type { AppSettings } from '@shared/config';
 import type { AppSnapshot, EventChannels } from '@shared/ipc';
@@ -22,6 +33,7 @@ import { searchPlaces } from './services/places';
 import { WeatherService, createWeatherCache } from './services/weatherService';
 import { HelperClient } from './services/helper';
 import { SystemStatsService } from './services/systemStats';
+import { createShortcutActions } from './services/shortcuts';
 import { WidgetDataService, createDomainRepository } from './services/widgetData';
 import { AlertScheduler } from './services/alertScheduler';
 import { showAlertNotification } from './services/alerts';
@@ -163,6 +175,19 @@ async function start(): Promise<void> {
     );
   syncSystemStats();
 
+  // Atalhos rápidos: o principal abre o alvo gravado nos dados (nunca um caminho da tela).
+  const shortcutActions = createShortcutActions({
+    getDoc: () => widgetData.get('shortcuts'),
+    exists: (path) =>
+      stat(path).then(
+        () => true,
+        () => false,
+      ),
+    openPath: (path) => shell.openPath(path),
+    openExternal: (url) => shell.openExternal(url),
+    fileIcon: async (path) => (await app.getFileIcon(path, { size: 'large' })).toDataURL(),
+  });
+
   // Histórico da área de transferência: observa só enquanto existir um card de histórico.
   let stopClipboard: (() => void) | null = null;
   const syncClipboard = () => {
@@ -291,6 +316,20 @@ async function start(): Promise<void> {
       'data:mutate': (_e, domain, op) => widgetData.mutate(domain, op),
       'clipboard:write-text': (_e, text) => clipboard.writeText(text),
       'clipboard:read-text': () => clipboard.readText(),
+      'shortcuts:open': (_e, cardId, itemId) => shortcutActions.open(cardId, itemId),
+      'shortcuts:icon': (_e, path) => shortcutActions.icon(path),
+      'shortcuts:exists': (_e, paths) => shortcutActions.exists(paths),
+      'shortcuts:pick': async (e, kind) => {
+        const owner = BrowserWindow.fromWebContents(e.sender);
+        const options: OpenDialogOptions = {
+          title: kind === 'folder' ? 'Escolher pasta' : 'Escolher arquivo ou programa',
+          properties: [kind === 'folder' ? 'openDirectory' : 'openFile'],
+        };
+        const result = owner
+          ? await dialog.showOpenDialog(owner, options)
+          : await dialog.showOpenDialog(options);
+        return result.canceled ? null : (result.filePaths[0] ?? null);
+      },
       'ui:confirm': (e, r) => confirmAction(e.sender, r.title, r.message, r.detail, r.ok),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),
       'ui:open-settings': (_e, cardId) => openSettings(cardId),

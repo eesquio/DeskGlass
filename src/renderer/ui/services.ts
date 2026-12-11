@@ -55,3 +55,36 @@ export function useWeather(location: WeatherLocation | null): WeatherEntry | nul
   const entries = useSyncExternalStore(subscribeWeather, () => weather);
   return location ? (entries[weatherKey(location)] ?? null) : null;
 }
+
+// ---------- Atalhos rápidos ----------
+
+/** Abre um atalho gravado no card (o principal busca o alvo nos dados). */
+export function openShortcut(cardId: string, itemId: string) {
+  return api.invoke('shortcuts:open', cardId, itemId);
+}
+
+const icons = new Map<string, Promise<string | null>>();
+
+/** Ícone do Windows para o caminho (data URL), em cache por documento. */
+export function shortcutIcon(path: string): Promise<string | null> {
+  let icon = icons.get(path);
+  if (!icon) {
+    icon = api.invoke('shortcuts:icon', path).catch(() => null);
+    icons.set(path, icon);
+  }
+  return icon;
+}
+
+export function shortcutsExist(paths: string[]): Promise<boolean[]> {
+  return api.invoke('shortcuts:exists', paths);
+}
+
+/** Diálogo do Windows para escolher um arquivo/programa ou uma pasta. */
+export function pickPath(kind: 'file' | 'folder'): Promise<string | null> {
+  return api.invoke('shortcuts:pick', kind);
+}
+
+/** Caminho no disco de um arquivo solto na janela ('' se não vier do disco). */
+export function pathForFile(file: File): string {
+  return api.pathForFile(file);
+}
