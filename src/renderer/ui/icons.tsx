@@ -136,3 +136,9 @@ export const SkipIcon = (p: IconProps) => (
     <path d="M5 5v14l10-7zM19 5v14" />
   </svg>
 );
+
+export const PinIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5" />
+  </svg>
+);

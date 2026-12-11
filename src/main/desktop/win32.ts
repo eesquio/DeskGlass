@@ -187,3 +187,71 @@ export function setDwmInt(hwnd: number, attr: number, value: number): number {
 
 export const DWMWA_BORDER_COLOR = 34;
 export const DWMWA_COLOR_NONE = 0xfffffffe;
+
+// ---------- Área de transferência ----------
+// AddClipboardFormatListener faz o Windows mandar WM_CLIPBOARDUPDATE a cada cópia: sem varredura.
+
+export const WM_CLIPBOARDUPDATE = 0x031d;
+
+const AddClipboardFormatListener = guard(
+  user32.func('bool __stdcall AddClipboardFormatListener(intptr_t hwnd)'),
+);
+const RemoveClipboardFormatListener = guard(
+  user32.func('bool __stdcall RemoveClipboardFormatListener(intptr_t hwnd)'),
+);
+const RegisterClipboardFormatW = guard(
+  user32.func('uint32_t __stdcall RegisterClipboardFormatW(str16 name)'),
+);
+const IsClipboardFormatAvailable = guard(
+  user32.func('bool __stdcall IsClipboardFormatAvailable(uint32_t format)'),
+);
+
+export function addClipboardListener(hwnd: number): boolean {
+  return Boolean(AddClipboardFormatListener(hwnd));
+}
+
+export function removeClipboardListener(hwnd: number): boolean {
+  return Boolean(RemoveClipboardFormatListener(hwnd));
+}
+
+const clipboardFormats = new Map<string, number>();
+
+/** O formato registrado `name` está na área de transferência? (não precisa abri-la) */
+export function hasClipboardFormat(name: string): boolean {
+  let id = clipboardFormats.get(name);
+  if (id === undefined) {
+    id = asNumber(RegisterClipboardFormatW(name));
+    clipboardFormats.set(name, id);
+  }
+  return id !== 0 && Boolean(IsClipboardFormatAvailable(id));
+}
+
+const OpenClipboard = guard(user32.func('bool __stdcall OpenClipboard(intptr_t hwnd)'));
+const CloseClipboard = guard(user32.func('bool __stdcall CloseClipboard()'));
+const GetClipboardData = guard(user32.func('intptr_t __stdcall GetClipboardData(uint32_t format)'));
+const GlobalLock = guard(kernel32.func('intptr_t __stdcall GlobalLock(intptr_t mem)'));
+const GlobalUnlock = guard(kernel32.func('bool __stdcall GlobalUnlock(intptr_t mem)'));
+const GlobalSize = guard(kernel32.func('size_t __stdcall GlobalSize(intptr_t mem)'));
+
+/**
+ * Lê um DWORD guardado no formato registrado `name`. null se o formato não existe, a área de
+ * transferência está ocupada por outro programa ou o dado é menor que 4 bytes.
+ */
+export function readClipboardDword(hwnd: number, name: string): number | null {
+  if (!hasClipboardFormat(name)) return null;
+  if (!OpenClipboard(hwnd)) return null;
+  try {
+    const mem = GetClipboardData(clipboardFormats.get(name) ?? 0);
+    if (!mem) return null;
+    if (Number(GlobalSize(mem)) < 4) return null;
+    const ptr = GlobalLock(mem);
+    if (!ptr) return null;
+    try {
+      return readMemory(BigInt(ptr), 4).readUInt32LE(0);
+    } finally {
+      GlobalUnlock(mem);
+    }
+  } finally {
+    CloseClipboard();
+  }
+}

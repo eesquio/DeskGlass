@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
+import type { CardInstance } from '@shared/config';
 import type { DataDomain } from '@widgets/data';
 import { createJsonRepository } from '../storage/jsonRepository';
 import type { DocumentRepository, Logger } from '../storage/repository';
@@ -81,21 +82,21 @@ export class WidgetDataService {
   }
 
   /** O que cada domínio apagaria junto com o card. */
-  describeCard(cardId: string): string[] {
+  describeCard(cardId: string, cards: readonly CardInstance[]): string[] {
     const lines: string[] = [];
     for (const domain of this.domains.values()) {
-      const line = domain.describeCard?.(this.docs.get(domain.id), cardId);
+      const line = domain.describeCard?.(this.docs.get(domain.id), cardId, { cards });
       if (line) lines.push(line);
     }
     return lines;
   }
 
   /** Apaga os dados do card em todos os domínios (o usuário já confirmou). */
-  removeCard(cardId: string): void {
+  removeCard(cardId: string, cards: readonly CardInstance[]): void {
     for (const domain of this.domains.values()) {
       if (!domain.removeCard) continue;
       try {
-        this.commit(domain, (doc) => domain.removeCard!(doc, cardId));
+        this.commit(domain, (doc) => domain.removeCard!(doc, cardId, { cards }));
       } catch (error) {
         this.logger.warn(`Não foi possível apagar os dados de "${domain.id}" do card`, error);
       }

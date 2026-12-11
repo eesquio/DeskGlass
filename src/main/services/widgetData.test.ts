@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { definePerCardDomain } from '@widgets/data';
+import type { CardInstance } from '@shared/config';
+import { definePerCardDomain, type DataDomain } from '@widgets/data';
 import type { DocumentRepository } from '../storage/repository';
 import { WidgetDataService, createDomainRepository } from './widgetData';
 
@@ -82,13 +83,44 @@ describe('WidgetDataService', () => {
   it('remover card apaga só os dados dele; dados de card inexistente ficam', async () => {
     const initial = { schemaVersion: 1, cards: { a: { value: 2 }, b: { value: 1 } } };
     const { service, saved } = await setup(initial);
-    expect(service.describeCard('a')).toEqual(['contador em 2']);
-    expect(service.describeCard('zzz')).toEqual([]);
-    service.removeCard('a');
+    expect(service.describeCard('a', [])).toEqual(['contador em 2']);
+    expect(service.describeCard('zzz', [])).toEqual([]);
+    service.removeCard('a', []);
     expect(service.get('contador')).toEqual({ schemaVersion: 1, cards: { b: { value: 1 } } });
     expect(saved).toHaveLength(1);
-    service.removeCard('zzz');
+    service.removeCard('zzz', []);
     expect(saved).toHaveLength(1);
+  });
+
+  it('domínio global recebe os cards existentes para decidir o que apagar', async () => {
+    // Ex.: o histórico da área de transferência só some com o último card dele.
+    const shared: DataDomain<{ schemaVersion: number; items: number }, never> = {
+      id: 'compartilhado',
+      version: 1,
+      schema: z.object({ schemaVersion: z.number(), items: z.number() }),
+      opSchema: z.never(),
+      defaults: () => ({ schemaVersion: 1, items: 3 }),
+      migrations: [],
+      apply: (doc) => doc,
+      describeCard: (doc, cardId, ctx) =>
+        ctx.cards.filter((c) => c.id !== cardId).length === 0 ? `${doc.items} itens` : null,
+      removeCard: (doc, cardId, ctx) =>
+        ctx.cards.filter((c) => c.id !== cardId).length === 0 ? { ...doc, items: 0 } : doc,
+    };
+    const { repo } = memoryRepo(shared.defaults());
+    const service = new WidgetDataService({
+      domains: [shared as DataDomain],
+      createRepo: () => repo,
+      onChange: () => {},
+    });
+    await service.init();
+    const card = (id: string) => ({ id }) as CardInstance;
+    expect(service.describeCard('a', [card('a'), card('b')])).toEqual([]);
+    service.removeCard('a', [card('a'), card('b')]);
+    expect(service.get('compartilhado')).toMatchObject({ items: 3 });
+    expect(service.describeCard('b', [card('b')])).toEqual(['3 itens']);
+    service.removeCard('b', [card('b')]);
+    expect(service.get('compartilhado')).toMatchObject({ items: 0 });
   });
 });
 

@@ -11,6 +11,8 @@ import { applyAutostart, launchedAtLogin } from './app/autostart';
 import { registerEditShortcut } from './app/shortcuts';
 import { createTray } from './app/tray';
 import { onTaskbarCreated, onTimeChange } from './desktop/desktopIntegration';
+import { watchClipboard } from './desktop/clipboardWatcher';
+import { capturesClipboard } from '@widgets/clipboard/main';
 import { DisplayService } from './displays/displayService';
 import { registerIpc } from './ipc';
 import { AppState } from './state/appState';
@@ -161,10 +163,35 @@ async function start(): Promise<void> {
     );
   syncSystemStats();
 
+  // Histórico da área de transferência: observa só enquanto existir um card de histórico.
+  let stopClipboard: (() => void) | null = null;
+  const syncClipboard = () => {
+    const on = capturesClipboard(state.cards);
+    if (on && !stopClipboard) {
+      stopClipboard = watchClipboard(
+        host,
+        (text) => {
+          try {
+            widgetData.mutate('clipboard', { type: 'capture', text });
+          } catch (error) {
+            // Ex.: texto gigante (acima do teto do IPC): simplesmente não entra.
+            console.warn('Cópia não registrada no histórico', error);
+          }
+        },
+        (error) => console.warn('Falha ao ler a área de transferência', error),
+      );
+    } else if (!on && stopClipboard) {
+      stopClipboard();
+      stopClipboard = null;
+    }
+  };
+  syncClipboard();
+
   state.on('changed', () => {
     cards.sync();
     syncWeather();
     syncSystemStats();
+    syncClipboard();
     alerts.reschedule();
     broadcast('state:changed', snapshot());
   });
@@ -184,7 +211,7 @@ async function start(): Promise<void> {
     const card = state.card(id);
     if (!card) return false;
     const name = getManifest(card.widgetType)?.name ?? card.widgetType;
-    const content = widgetData.describeCard(id);
+    const content = widgetData.describeCard(id, state.cards);
     const detail = content.length
       ? `Será apagado junto com ele: ${content.join(', ')}. Esta ação não pode ser desfeita.`
       : 'As configurações deste card serão apagadas. Esta ação não pode ser desfeita.';
@@ -196,8 +223,9 @@ async function start(): Promise<void> {
       'Remover',
     );
     if (!ok || !state.card(id)) return false;
+    const cardsBefore = state.cards;
     state.removeCard(id);
-    widgetData.removeCard(id);
+    widgetData.removeCard(id, cardsBefore);
     return true;
   }
 
@@ -331,6 +359,7 @@ async function start(): Promise<void> {
     event.preventDefault();
     weather.dispose();
     systemStats.dispose();
+    stopClipboard?.();
     helper.dispose();
     alerts.stop();
     void Promise.allSettled([state.flush(), weather.flush(), widgetData.flush()]).finally(() => {

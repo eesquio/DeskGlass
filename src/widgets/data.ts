@@ -41,6 +41,12 @@ export interface AlertContext {
   now: number;
 }
 
+/** O que a remoção de um card pode consultar. */
+export interface RemovalContext {
+  /** Todos os cards antes da remoção, inclusive o que está sendo removido. */
+  cards: readonly CardInstance[];
+}
+
 // Métodos (não propriedades) para que um DataDomain específico caiba em DataDomain<unknown>.
 export interface DataDomain<D = unknown, Op = unknown> {
   id: string;
@@ -52,9 +58,9 @@ export interface DataDomain<D = unknown, Op = unknown> {
   /** Redutor puro. Devolve o mesmo objeto quando nada muda (nada a gravar). */
   apply(doc: D, op: Op, ctx: DataContext): D;
   /** Apaga o que pertence ao card (já confirmado pelo usuário). */
-  removeCard?(doc: D, cardId: string): D;
+  removeCard?(doc: D, cardId: string, ctx: RemovalContext): D;
   /** O que será apagado junto com o card ("3 notas"), ou null se nada. */
-  describeCard?(doc: D, cardId: string): string | null;
+  describeCard?(doc: D, cardId: string, ctx: RemovalContext): string | null;
   alerts?(doc: D, ctx: AlertContext): DueAlert[];
   /** Registra que o alerta `key` disparou (para não disparar de novo). */
   fire?(doc: D, key: string, firedAt: number, ctx: AlertContext): D;
