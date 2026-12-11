@@ -4,7 +4,7 @@ Widgets em cards de vidro na área de trabalho do Windows 11. Os cards ficam atr
 continuam visíveis com Win+D, guardam posição e tamanho por monitor e não atrapalham o clique
 nos ícones da área de trabalho.
 
-Versão atual: **0.3.0** (Fase 3 de 6). Veja o [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.4.0** (Fase 4 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## O que já funciona
 
@@ -30,6 +30,16 @@ Versão atual: **0.3.0** (Fase 3 de 6). Veja o [CHANGELOG](CHANGELOG.md).
   configuráveis; aviso no fim mesmo com os cards ocultos; o tempo continua certo após reiniciar.
 - **Agenda do dia**: compromissos cadastrados no app, em lista ou linha do tempo, com o que está em
   andamento e navegação entre os dias.
+- **Histórico da área de transferência**: os últimos textos copiados (10 a 500, configurável),
+  clicar para copiar de novo, fixar, buscar sem se preocupar com acentos, pausar a captura e
+  limpar tudo (com confirmação). Textos acima do limite de tamanho não entram. Cópias que
+  gerenciadores de senha marcam como privadas são ignoradas, mas uma senha copiada de um texto
+  comum fica guardada: o card e as configurações avisam. Nada vai para a nuvem.
+- **Atalhos rápidos**: botões para abrir pastas, arquivos, programas e sites, com os ícones do
+  Windows, em grade, lista ou barra. Adicione pelas configurações do card, escolhendo no diálogo
+  do Windows ou arrastando do Explorer ou do navegador para a lista.
+- **Disco e rede**: espaço usado e livre de cada unidade (aviso acima de 90%) e velocidade de
+  download e upload em tempo real, com gráfico do último minuto; em Mbps ou MB/s.
 - **Aparência** por card: cor e opacidade do fundo, desfoque do Windows (Vidro ou Acrílico), cor
   do texto e de destaque, cantos, borda, sombra ou brilho, fonte e tamanho do texto, com
   pré-visualização ao vivo de cada modelo.
@@ -45,7 +55,7 @@ Versão atual: **0.3.0** (Fase 3 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## Instalação
 
-Execute `DeskGlass-Setup-0.3.0.exe`. A instalação é por usuário (não pede administrador) e cria um
+Execute `DeskGlass-Setup-0.4.0.exe`. A instalação é por usuário (não pede administrador) e cria um
 atalho no menu Iniciar. O instalador ainda não é assinado digitalmente; o Windows SmartScreen pode
 pedir confirmação ("Mais informações" → "Executar assim mesmo").
 
@@ -55,10 +65,12 @@ Para desinstalar: Configurações do Windows → Aplicativos → DeskGlass. Seus
 
 - Ficam em `%APPDATA%\DeskGlass\`: `config.json` (cards, temas e configurações), a pasta
   `backups\` e a pasta `data\`, um arquivo por assunto: `notes.json`, `tasks.json`,
-  `shopping.json`, `reminders.json`, `countdown.json`, `timer.json`, `agenda.json` e
-  `weather-cache.json` (último clima de cada cidade, para abrir sem internet).
+  `shopping.json`, `reminders.json`, `countdown.json`, `timer.json`, `agenda.json`,
+  `clipboard.json` (histórico da área de transferência), `shortcuts.json` e `weather-cache.json`
+  (último clima de cada cidade, para abrir sem internet).
 - Remover um card pede confirmação e diz o que será apagado junto ("3 notas", "5 tarefas").
-  Lembretes e compromissos são do app todo: remover o card não os apaga.
+  Lembretes e compromissos são do app todo: remover o card não os apaga. O histórico da área de
+  transferência é apagado quando você remove o último card de histórico (o diálogo avisa).
 - Ao atualizar da 0.1.0, o `config.json` é convertido sozinho para o novo formato, sem perder cards
   nem posições; a versão anterior fica guardada em `backups\`.
 - Toda gravação é atômica (arquivo temporário + troca) e há cópias de segurança automáticas.
@@ -70,7 +82,9 @@ Para desinstalar: Configurações do Windows → Aplicativos → DeskGlass. Seus
 
 ## Desenvolvimento
 
-Requisitos: Windows 11, Node.js 22+ e npm. Regras do projeto em [AGENTS.md](AGENTS.md); design em
+Requisitos: Windows 11, Node.js 22+ e npm. Para compilar o helper nativo (`npm run build` e
+`npm run dist` fazem isso sozinhos): .NET SDK 10 e o Visual Studio (ou Build Tools) com a carga
+"Desenvolvimento para desktop com C++", usada pelo Native AOT. Regras do projeto em [AGENTS.md](AGENTS.md); design em
 [docs/specs/2026-12-10-deskglass-design.md](docs/specs/2026-12-10-deskglass-design.md).
 
 ```powershell
@@ -79,7 +93,8 @@ npm run dev              # app em desenvolvimento (dados em %APPDATA%\DeskGlass-
 npm run typecheck        # checagem de tipos
 npm run lint             # ESLint
 npm test                 # testes Vitest
-npm run build            # compila para out/
+npm run build:native     # compila o helper .NET para resources/native/
+npm run build            # helper + app, para out/
 npm run dist             # gera o instalador em release/
 ```
 
@@ -91,3 +106,5 @@ Documentação técnica:
 - [docs/integracao-desktop.md](docs/integracao-desktop.md) — como os cards ficam na área de trabalho
 - [docs/testes-manuais.md](docs/testes-manuais.md) — checklist manual (Win+D, monitores, suspensão…)
 - `scripts/checar-desktop.ps1` — automatiza parte do checklist
+- `native/DeskGlass.Helper` — helper .NET 10 (Native AOT) que lê unidades e contadores de rede;
+  conversa com o app por stdio, uma mensagem JSON por linha, e fecha sozinho com o app

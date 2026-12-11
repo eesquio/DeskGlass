@@ -59,7 +59,8 @@ npm run typecheck        # checagem de tipos (main + renderer)
 npm run lint             # ESLint
 npm run format           # Prettier (escreve)
 npm test                 # testes Vitest (lógica de negócio)
-npm run build            # compila para out/
+npm run build:native     # helper .NET (native/) → resources/native/deskglass-helper.exe
+npm run build            # helper + app, para out/
 npm run dist             # gera o instalador NSIS em release/
 ```
 
@@ -72,10 +73,14 @@ Antes de encerrar uma fase: também `npm run dist` e o checklist manual de `docs
 - `config.json` (configurações, cards e temas), `backups/` (rotativos), `data/*.json` por domínio.
   Todos com `schemaVersion`.
 - Conteúdo de widgets: um `DataDomain` por arquivo (`src/widgets/<id>/main.ts` exporta `dataDomain`).
-  Por card (chave = id do card): `notes`, `tasks`, `shopping`, `countdown`, `timer`. Do app todo:
-  `reminders`, `agenda`. Mais `weather-cache.json` (último clima de cada cidade).
+  Por card (chave = id do card): `notes`, `tasks`, `shopping`, `countdown`, `timer`, `shortcuts`.
+  Do app todo: `reminders`, `agenda`, `clipboard` (apagado ao remover o último card de histórico;
+  `removeCard`/`describeCard` recebem a lista de cards de antes da remoção). Mais `weather-cache.json` (último clima de cada cidade).
 - Renderers mandam **operações** (`data:mutate`), nunca o documento: o principal valida com zod,
   aplica o redutor puro, valida o resultado, grava e transmite (`data:changed`).
+- Helper nativo (`native/DeskGlass.Helper`, .NET 10 Native AOT): processo filho com uma mensagem
+  JSON por linha no stdio (`{"id","method"}` → `{"id","result"}` ou `{"id","error"}`); cliente em
+  `src/main/services/helper.ts`. Método novo = `Protocol.cs` + tipo no cliente. Sem rede.
 - Avisos com hora marcada (lembretes, fim de timer) passam pelo `AlertScheduler` do principal
   (espera máxima de 60 s, reavalia ao retomar/desbloquear/mudar o relógio); o domínio informa os
   avisos pendentes (`alerts`) e registra o disparo (`fire`), gravado na hora.
