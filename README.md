@@ -73,7 +73,8 @@ Para desinstalar: Configurações do Windows → Aplicativos → DeskGlass. Seus
   transferência é apagado quando você remove o último card de histórico (o diálogo avisa).
 - Ao atualizar da 0.1.0, o `config.json` é convertido sozinho para o novo formato, sem perder cards
   nem posições; a versão anterior fica guardada em `backups\`.
-- Toda gravação é atômica (arquivo temporário + troca) e há cópias de segurança automáticas.
+- Toda gravação é atômica (arquivo temporário + troca) e há cópias de segurança automáticas,
+  exceto do histórico da área de transferência (o que você limpa não sobra em `backups\`).
   Se o arquivo for corrompido (ex.: queda de energia), o app carrega a cópia mais recente e guarda
   o arquivo ruim renomeado como `config.corrompido-<data>.json`.
 - Não há telemetria. As únicas chamadas de rede vão para o Open-Meteo, feitas pelo processo

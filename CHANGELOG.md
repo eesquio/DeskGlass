@@ -35,7 +35,8 @@ Fase 4: widgets de sistema e o helper nativo.
 - O histórico da área de transferência ignora cópias que os gerenciadores de senha marcam como
   privadas (os mesmos critérios do histórico do Windows, Win+V) e avisa, no card e nas
   configurações, que senhas copiadas de textos comuns ficam guardadas. Fica só neste computador, em
-  `data\clipboard.json`; remover o último card de histórico apaga o histórico.
+  `data\clipboard.json`, sem cópias de segurança (o que você limpa não sobra em `backups\`); remover o
+  último card de histórico apaga o histórico.
 - Atalhos: o app abre só o que está gravado no card, conferido de novo na hora (caminho absoluto ou
   site http/https); endereços como `javascript:` ou `file:` são recusados. Sites abrem no navegador
   padrão; o DeskGlass não baixa ícones de sites.
