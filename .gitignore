@@ -11,3 +11,6 @@ native/**/obj/
 
 # Cache incremental do TypeScript
 *.tsbuildinfo
+
+# Helper nativo compilado (npm run build:native)
+resources/native/
