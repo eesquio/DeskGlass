@@ -40,6 +40,27 @@ describe('rotateBackups', () => {
     expect(files[0]).toBe('config-20260103-000000-000.json');
   });
 
+  it('keep 0: não copia e apaga os backups que já existiam (dados que não devem ter cópias)', async () => {
+    await writeFile(source, 'segredo');
+    await rotateBackups({ sourceFile: source, backupDir, keep: 2, now: new Date(2026, 0, 1) });
+    await writeFile(join(dir, 'outro.json'), 'x');
+    await rotateBackups({
+      sourceFile: join(dir, 'outro.json'),
+      backupDir,
+      keep: 2,
+      now: new Date(2026, 0, 1),
+    });
+    const created = await rotateBackups({
+      sourceFile: source,
+      backupDir,
+      keep: 0,
+      now: new Date(),
+    });
+    expect(created).toBeNull();
+    expect(await latestBackups(source, backupDir)).toEqual([]);
+    expect(await readdir(backupDir)).toHaveLength(1); // o backup do outro documento fica
+  });
+
   it('não faz nada quando o arquivo de origem não existe', async () => {
     const created = await rotateBackups({
       sourceFile: source,

@@ -48,10 +48,10 @@ describe('definePerCardDomain', () => {
   it('remover card apaga só o conteúdo dele; descrição para a confirmação', () => {
     let doc = counter.apply(counter.defaults(), { cardId: 'a', op: { type: 'inc' } }, ctx);
     doc = counter.apply(doc, { cardId: 'b', op: { type: 'inc' } }, ctx);
-    expect(counter.describeCard?.(doc, 'a')).toBe('contador em 1');
-    expect(counter.describeCard?.(doc, 'z')).toBeNull();
-    expect(counter.removeCard?.(doc, 'a').cards).toEqual({ b: { value: 1 } });
-    expect(counter.removeCard?.(doc, 'z')).toBe(doc);
+    expect(counter.describeCard?.(doc, 'a', { cards: [] })).toBe('contador em 1');
+    expect(counter.describeCard?.(doc, 'z', { cards: [] })).toBeNull();
+    expect(counter.removeCard?.(doc, 'a', { cards: [] }).cards).toEqual({ b: { value: 1 } });
+    expect(counter.removeCard?.(doc, 'z', { cards: [] })).toBe(doc);
   });
 });
 

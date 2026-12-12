@@ -1,0 +1,161 @@
+/* Histórico da área de transferência: lista rolável, clique no texto copia de novo. */
+.cb {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.65em 0.6em 0.6em;
+  font-size: calc(var(--dg-font-scale, 1) * 13px);
+  overflow: hidden;
+}
+
+.cb__head {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.cb__search {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 2em;
+  padding: 0 0.6em;
+  border: 1px solid var(--dg-line);
+  border-radius: 6px;
+  background: var(--dg-fill);
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.cb__search:focus {
+  border-color: var(--dg-accent);
+}
+
+.cb__search.is-placeholder {
+  display: flex;
+  align-items: center;
+  color: var(--dg-muted);
+}
+
+.cb__head .dg-cbtn {
+  margin-left: auto;
+}
+
+.dg-cbtn.is-active {
+  color: var(--dg-accent);
+}
+
+.cb__paused {
+  padding: 0.35em 0.6em;
+  border-radius: 6px;
+  background: color-mix(in srgb, #f0a43a 22%, transparent);
+  font-size: 0.9em;
+}
+
+.cb__items {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.cb-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3em;
+  padding: 0.3em 0;
+  border-bottom: 1px solid var(--dg-line);
+}
+
+.cb-item:last-child {
+  border-bottom: 0;
+}
+
+.cb-item__text {
+  flex: 1;
+  min-width: 0;
+  padding: 0.2em 0.3em;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.cb--compacta .cb-item__text {
+  -webkit-line-clamp: 1;
+  white-space: nowrap;
+  display: block;
+  text-overflow: ellipsis;
+}
+
+.cb-item__text:hover {
+  background: var(--dg-fill);
+}
+
+.cb-item__text:focus-visible {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: -2px;
+}
+
+.cb-item__side {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.cb-item__age {
+  min-width: 3.6em;
+  padding-right: 0.2em;
+  color: var(--dg-muted);
+  font-size: 0.85em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cb--compacta .cb-item__age {
+  display: none;
+}
+
+/* Fixar e excluir aparecem ao passar o mouse; o alfinete de um fixado fica sempre à vista. */
+.cb-item__pin,
+.cb-item__remove {
+  opacity: 0;
+}
+
+.cb-item:hover .cb-item__pin,
+.cb-item:hover .cb-item__remove,
+.cb-item:focus-within .cb-item__pin,
+.cb-item:focus-within .cb-item__remove,
+.cb-item__pin.is-active,
+.cb-item__remove.dg-confirm--armed {
+  opacity: 1;
+}
+
+.cb__empty {
+  margin: auto 0;
+  color: var(--dg-muted);
+  text-align: center;
+}
+
+.cb__empty p {
+  margin: 0 0 0.6em;
+}
+
+.cb__note {
+  font-size: 0.85em;
+}

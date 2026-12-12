@@ -127,6 +127,28 @@ e compartilham o mesmo processo de renderização. Medição (build de produçã
 
 Com um processo por card seriam ~10 processos de renderização a mais (~40–60 MB cada).
 
+## Área de transferência (Fase 4)
+
+- O histórico usa `AddClipboardFormatListener` na janela host: o Windows manda
+  `WM_CLIPBOARDUPDATE` a cada cópia (`hookWindowMessage`), sem varredura periódica. Avisos em
+  sequência são agrupados (150 ms) antes de ler o texto.
+- O observador só existe enquanto houver um card de histórico; remover o último o desliga.
+- Cópias marcadas como privadas são ignoradas antes de ler o texto:
+  `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore` ou
+  `CanIncludeInClipboardHistory` = 0 (o mesmo critério do histórico do Windows, Win+V). Para ler
+  esse DWORD o app abre a área de transferência (`OpenClipboard`) e a fecha logo em seguida; se
+  ela estiver ocupada, a cópia é tratada como privada.
+- A API de área de transferência do Electron 45 no processo principal é assíncrona e não lê
+  formatos brutos, por isso a verificação das marcas é feita em `src/main/desktop/win32.ts`.
+
+## Helper nativo (Fase 4)
+
+- `native/DeskGlass.Helper` (.NET 10 Native AOT) roda como processo filho com stdio em pipe e
+  `windowsHide`; sai sozinho quando a entrada fecha, inclusive se o app for encerrado à força
+  (testado matando o processo pai).
+- Leituras de disco e rede só acontecem com um card de Disco e rede visível. Com os cards ocultos o
+  helper fica aberto (~11 MB), parado.
+
 ## Resultados dos testes
 
 Ver `docs/testes-manuais.md`. O script `scripts/checar-desktop.ps1` automatiza parte das verificações

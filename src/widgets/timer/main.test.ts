@@ -34,7 +34,7 @@ describe('domínio do timer', () => {
     const c = ctx({ mode: 'timer', timerSeconds: 90 });
     const [alert] = dataDomain.alerts!(doc, c);
     expect(dataDomain.fire!(doc, alert!.key, alert!.at, c).cards.c1?.status).toBe('done');
-    expect(dataDomain.describeCard!(doc, 'c1')).toBeNull();
+    expect(dataDomain.describeCard!(doc, 'c1', { cards: [] })).toBeNull();
     expect(dataDomain.schema.parse({ schemaVersion: 1, cards: { c1: emptyTimer() } })).toBeTruthy();
   });
 });

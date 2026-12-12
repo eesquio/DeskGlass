@@ -2,6 +2,7 @@ import type { AppearanceStyle, CustomTheme } from './appearance';
 import type { CardPatch } from './cards';
 import type { PlaceResult } from './places';
 import type { AppSettings, CardInstance } from './config';
+import type { SystemStats } from './systemStats';
 import type { WeatherEntries } from './weather';
 
 /** Estado que os renderers enxergam. */
@@ -47,18 +48,30 @@ export interface InvokeChannels {
   'places:search': { args: [query: string]; result: PlaceResult[] };
   /** Clima das cidades em uso pelos cards. */
   'weather:get': { args: []; result: WeatherEntries };
+  /** Última leitura de disco e rede (helper nativo). */
+  'system:get': { args: []; result: SystemStats };
   /** Documento de conteúdo de um domínio (notas, tarefas...), ex.: `data/notes.json`. */
   'data:get': { args: [domain: string]; result: unknown };
   /** Aplica uma operação ao domínio (validada no principal); retorna o documento novo. */
   'data:mutate': { args: [domain: string, op: unknown]; result: unknown };
   'clipboard:write-text': { args: [text: string]; result: void };
   'clipboard:read-text': { args: []; result: string };
+  /** Abre o atalho gravado no card (o principal busca o alvo nos dados). */
+  'shortcuts:open': { args: [cardId: string, itemId: string]; result: ShortcutOpenResult };
+  /** Ícone do Windows para o caminho (data URL), ou null. */
+  'shortcuts:icon': { args: [path: string]; result: string | null };
+  'shortcuts:exists': { args: [paths: string[]]; result: boolean[] };
+  /** Diálogo para escolher um arquivo/programa ou uma pasta; null se cancelado. */
+  'shortcuts:pick': { args: [kind: 'file' | 'folder']; result: string | null };
   /** Diálogo de confirmação ("Cancelar" é o padrão); true se o usuário confirmou. */
   'ui:confirm': { args: [request: ConfirmRequest]; result: boolean };
   'ui:set-edit-mode': { args: [on: boolean]; result: void };
   'ui:open-settings': { args: [cardId?: string]; result: void };
   'app:open-data-folder': { args: []; result: void };
 }
+
+/** Resultado de abrir um atalho (o alvo sumiu ou o Windows não conseguiu abrir). */
+export type ShortcutOpenResult = { ok: true } | { ok: false; reason: 'not-found' | 'failed' };
 
 /** Canais só de ida (renderer → principal). */
 export interface SendChannels {
@@ -74,6 +87,8 @@ export interface EventChannels {
   'clock:refresh': [];
   'settings:select-card': [id: string];
   'weather:changed': [entries: WeatherEntries];
+  /** Nova leitura de disco e rede (a cada segundo, só com um card de Disco e rede visível). */
+  'system:stats': [stats: SystemStats];
   'data:changed': [domain: string, doc: unknown];
   /** Um aviso com som disparou: o host toca o sinal (só ele, mesmo com os cards ocultos). */
   'alert:sound': [];
@@ -89,6 +104,8 @@ export interface DeskglassApi {
     channel: K,
     listener: (...args: EventChannels[K]) => void,
   ): () => void;
+  /** Caminho de um arquivo solto (drag and drop) na janela. */
+  pathForFile(file: File): string;
 }
 
 export const INVOKE_CHANNELS = [
@@ -103,10 +120,15 @@ export const INVOKE_CHANNELS = [
   'themes:apply-all',
   'places:search',
   'weather:get',
+  'system:get',
   'data:get',
   'data:mutate',
   'clipboard:write-text',
   'clipboard:read-text',
+  'shortcuts:open',
+  'shortcuts:icon',
+  'shortcuts:exists',
+  'shortcuts:pick',
   'ui:confirm',
   'ui:set-edit-mode',
   'ui:open-settings',
@@ -124,6 +146,7 @@ export const EVENT_CHANNELS = [
   'clock:refresh',
   'settings:select-card',
   'weather:changed',
+  'system:stats',
   'data:changed',
   'alert:sound',
 ] as const satisfies readonly (keyof EventChannels)[];

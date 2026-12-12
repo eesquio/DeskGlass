@@ -1,0 +1,169 @@
+/* Atalhos rápidos: grade de ícones do Windows, lista ou barra só de ícones. */
+.sc {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0.55em;
+  font-size: calc(var(--dg-font-scale, 1) * 13px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.sc__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc--grade .sc__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.4em, 1fr));
+  gap: 0.25em;
+}
+
+.sc--lista .sc__items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+}
+
+.sc--barra .sc__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.2em;
+  height: 100%;
+}
+
+.sc-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  padding: 0.4em;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sc--grade .sc-item {
+  flex-direction: column;
+  gap: 0.3em;
+  text-align: center;
+}
+
+.sc--barra .sc-item {
+  width: auto;
+}
+
+button.sc-item:hover {
+  background: var(--dg-fill);
+}
+
+.sc-item:focus-visible {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: -2px;
+}
+
+.sc-item.is-missing {
+  opacity: 0.45;
+}
+
+.sc-item__label {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc--grade .sc-item__label {
+  font-size: 0.9em;
+  line-height: 1.25;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.sc-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.sc--lista .sc-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Site (inicial) ou caminho sem ícone (ainda carregando ou não encontrado). */
+.sc-icon--site,
+.sc-icon--file {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--dg-accent, var(--s-accent));
+  color: var(--dg-on-accent, var(--s-on-accent));
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.sc--lista .sc-icon--site {
+  font-size: 11px;
+}
+
+.sc-icon--file {
+  border-radius: 6px;
+  background: var(--dg-fill, var(--s-track));
+  border: 1px solid var(--dg-line, var(--s-line));
+}
+
+.sc__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: 100%;
+  color: var(--dg-muted);
+  text-align: center;
+}
+
+.sc__empty p {
+  margin: 0;
+}
+
+.sc-plist.is-drag {
+  outline: 2px dashed var(--s-accent);
+  outline-offset: 2px;
+}
+
+/* Painel de configurações */
+.sc-prow {
+  align-items: center;
+}
+
+.sc-prow .sc-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.sc-prow__name {
+  width: 100%;
+}
+
+.sc-prow__target {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

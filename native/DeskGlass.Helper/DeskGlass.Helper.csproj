@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Helper nativo do DeskGlass: responde pedidos em JSON (uma linha por mensagem) via stdio.
+    Native AOT: um .exe sem dependência do runtime .NET instalado.
+    Runtime e ILCompiler fixados em 10.0.14+ (GHSA-p3jp-9v83-76w9 afeta até a 10.0.13).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>deskglass-helper</AssemblyName>
+    <RootNamespace>DeskGlass.Helper</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PublishAot>true</PublishAot>
+    <RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <DebugType>none</DebugType>
+    <Version>0.4.0</Version>
+  </PropertyGroup>
+</Project>

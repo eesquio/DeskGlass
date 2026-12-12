@@ -4,6 +4,44 @@ Todas as mudanças relevantes do DeskGlass. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [semântico](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-12-10
+
+Fase 4: widgets de sistema e o helper nativo.
+
+### Adicionado
+
+- Helper nativo .NET 10 (Native AOT, ~1,3 MB, sem runtime instalado): processo filho do app que lê
+  unidades e contadores de rede; fecha sozinho quando o app fecha, inclusive à força, e é reaberto
+  com espera crescente se cair.
+- Widget Disco e rede: espaço usado e livre por unidade (fixas e removíveis; aviso acima de 90%),
+  download e upload em tempo real com gráfico do último minuto, em Mbps ou MB/s; escolha das
+  unidades e do adaptador (automático = o que tem gateway). Lê o sistema só com o card visível.
+- Widget Histórico da área de transferência: últimos N textos (10 a 500), limite de tamanho por
+  item (texto maior não entra), fixar, buscar sem acento, copiar de novo com um clique, pausar a
+  captura e limpar tudo com confirmação. Captura por aviso do Windows, sem varredura, e só enquanto
+  existir um card de histórico.
+- Widget Atalhos rápidos: pastas, arquivos, programas e sites com os ícones do Windows, em grade,
+  lista ou barra; adicionar pelo diálogo do Windows ou arrastando do Explorer ou do navegador para a
+  lista nas configurações; renomear, reordenar e excluir. Atalho cujo alvo sumiu aparece apagado.
+
+### Alterado
+
+- `npm run build` e `npm run dist` compilam também o helper (`npm run build:native`).
+- Os domínios de dados do app todo recebem a lista de cards ao remover um card, para saber se era
+  o último de um tipo.
+
+### Segurança e privacidade
+
+- O histórico da área de transferência ignora cópias que os gerenciadores de senha marcam como
+  privadas (os mesmos critérios do histórico do Windows, Win+V) e avisa, no card e nas
+  configurações, que senhas copiadas de textos comuns ficam guardadas. Fica só neste computador, em
+  `data\clipboard.json`, sem cópias de segurança (o que você limpa não sobra em `backups\`); remover o
+  último card de histórico apaga o histórico.
+- Atalhos: o app abre só o que está gravado no card, conferido de novo na hora (caminho absoluto ou
+  site http/https); endereços como `javascript:` ou `file:` são recusados. Sites abrem no navegador
+  padrão; o DeskGlass não baixa ícones de sites.
+- Helper compilado com o .NET 10.0.14, que corrige a falha GHSA-p3jp-9v83-76w9 da 10.0.12.
+
 ## [0.3.0] - 2026-12-10
 
 Fase 3: widgets de produtividade, com o conteúdo guardado com segurança e avisos confiáveis.

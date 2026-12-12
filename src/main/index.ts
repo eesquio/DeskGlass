@@ -1,6 +1,17 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { app, clipboard, dialog, net, powerMonitor, shell, type WebContents } from 'electron';
+import { stat } from 'node:fs/promises';
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  dialog,
+  net,
+  powerMonitor,
+  shell,
+  type OpenDialogOptions,
+  type WebContents,
+} from 'electron';
 import { applyCardPatch } from '@shared/cards';
 import type { AppSettings } from '@shared/config';
 import type { AppSnapshot, EventChannels } from '@shared/ipc';
@@ -11,6 +22,8 @@ import { applyAutostart, launchedAtLogin } from './app/autostart';
 import { registerEditShortcut } from './app/shortcuts';
 import { createTray } from './app/tray';
 import { onTaskbarCreated, onTimeChange } from './desktop/desktopIntegration';
+import { watchClipboard } from './desktop/clipboardWatcher';
+import { capturesClipboard } from '@widgets/clipboard/main';
 import { DisplayService } from './displays/displayService';
 import { registerIpc } from './ipc';
 import { AppState } from './state/appState';
@@ -18,6 +31,9 @@ import { confirmAction } from './app/confirm';
 import { createThemeHandlers } from './app/themes';
 import { searchPlaces } from './services/places';
 import { WeatherService, createWeatherCache } from './services/weatherService';
+import { HelperClient } from './services/helper';
+import { SystemStatsService } from './services/systemStats';
+import { createShortcutActions } from './services/shortcuts';
 import { WidgetDataService, createDomainRepository } from './services/widgetData';
 import { AlertScheduler } from './services/alertScheduler';
 import { showAlertNotification } from './services/alerts';
@@ -140,9 +156,67 @@ async function start(): Promise<void> {
   };
   syncWeather();
 
+  // Helper nativo (disco e rede; volume e rádios na Fase 5): iniciado no primeiro pedido.
+  const helper = new HelperClient({
+    executable: join(app.getAppPath(), 'resources', 'native', 'deskglass-helper.exe').replace(
+      'app.asar',
+      'app.asar.unpacked',
+    ),
+    logger: console,
+  });
+  const systemStats = new SystemStatsService({
+    helper,
+    onUpdate: (stats) => broadcast('system:stats', stats),
+    logger: console,
+  });
+  const syncSystemStats = () =>
+    systemStats.setActive(
+      state.settings.cardsVisible && state.cards.some((c) => c.widgetType === 'disknet'),
+    );
+  syncSystemStats();
+
+  // Atalhos rápidos: o principal abre o alvo gravado nos dados (nunca um caminho da tela).
+  const shortcutActions = createShortcutActions({
+    getDoc: () => widgetData.get('shortcuts'),
+    exists: (path) =>
+      stat(path).then(
+        () => true,
+        () => false,
+      ),
+    openPath: (path) => shell.openPath(path),
+    openExternal: (url) => shell.openExternal(url),
+    fileIcon: async (path) => (await app.getFileIcon(path, { size: 'large' })).toDataURL(),
+  });
+
+  // Histórico da área de transferência: observa só enquanto existir um card de histórico.
+  let stopClipboard: (() => void) | null = null;
+  const syncClipboard = () => {
+    const on = capturesClipboard(state.cards);
+    if (on && !stopClipboard) {
+      stopClipboard = watchClipboard(
+        host,
+        (text) => {
+          try {
+            widgetData.mutate('clipboard', { type: 'capture', text });
+          } catch (error) {
+            // Ex.: texto gigante (acima do teto do IPC): simplesmente não entra.
+            console.warn('Cópia não registrada no histórico', error);
+          }
+        },
+        (error) => console.warn('Falha ao ler a área de transferência', error),
+      );
+    } else if (!on && stopClipboard) {
+      stopClipboard();
+      stopClipboard = null;
+    }
+  };
+  syncClipboard();
+
   state.on('changed', () => {
     cards.sync();
     syncWeather();
+    syncSystemStats();
+    syncClipboard();
     alerts.reschedule();
     broadcast('state:changed', snapshot());
   });
@@ -162,7 +236,7 @@ async function start(): Promise<void> {
     const card = state.card(id);
     if (!card) return false;
     const name = getManifest(card.widgetType)?.name ?? card.widgetType;
-    const content = widgetData.describeCard(id);
+    const content = widgetData.describeCard(id, state.cards);
     const detail = content.length
       ? `Será apagado junto com ele: ${content.join(', ')}. Esta ação não pode ser desfeita.`
       : 'As configurações deste card serão apagadas. Esta ação não pode ser desfeita.';
@@ -174,8 +248,9 @@ async function start(): Promise<void> {
       'Remover',
     );
     if (!ok || !state.card(id)) return false;
+    const cardsBefore = state.cards;
     state.removeCard(id);
-    widgetData.removeCard(id);
+    widgetData.removeCard(id, cardsBefore);
     return true;
   }
 
@@ -236,10 +311,25 @@ async function start(): Promise<void> {
       ...createThemeHandlers(state),
       'places:search': (_e, query) => searchPlaces(net.fetch, query),
       'weather:get': () => weather.entries(),
+      'system:get': () => systemStats.get(),
       'data:get': (_e, domain) => widgetData.get(domain),
       'data:mutate': (_e, domain, op) => widgetData.mutate(domain, op),
       'clipboard:write-text': (_e, text) => clipboard.writeText(text),
       'clipboard:read-text': () => clipboard.readText(),
+      'shortcuts:open': (_e, cardId, itemId) => shortcutActions.open(cardId, itemId),
+      'shortcuts:icon': (_e, path) => shortcutActions.icon(path),
+      'shortcuts:exists': (_e, paths) => shortcutActions.exists(paths),
+      'shortcuts:pick': async (e, kind) => {
+        const owner = BrowserWindow.fromWebContents(e.sender);
+        const options: OpenDialogOptions = {
+          title: kind === 'folder' ? 'Escolher pasta' : 'Escolher arquivo ou programa',
+          properties: [kind === 'folder' ? 'openDirectory' : 'openFile'],
+        };
+        const result = owner
+          ? await dialog.showOpenDialog(owner, options)
+          : await dialog.showOpenDialog(options);
+        return result.canceled ? null : (result.filePaths[0] ?? null);
+      },
       'ui:confirm': (e, r) => confirmAction(e.sender, r.title, r.message, r.detail, r.ok),
       'ui:set-edit-mode': (_e, on) => setEditMode(on),
       'ui:open-settings': (_e, cardId) => openSettings(cardId),
@@ -307,6 +397,9 @@ async function start(): Promise<void> {
     if (flushed) return;
     event.preventDefault();
     weather.dispose();
+    systemStats.dispose();
+    stopClipboard?.();
+    helper.dispose();
     alerts.stop();
     void Promise.allSettled([state.flush(), weather.flush(), widgetData.flush()]).finally(() => {
       flushed = true;
