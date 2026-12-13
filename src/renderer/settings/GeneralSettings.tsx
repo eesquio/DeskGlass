@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import type { AppSettings } from '@shared/config';
 import type { AppSnapshot } from '@shared/ipc';
 import { Toggle } from '@ui/controls';
+import { BackupSection } from './BackupSection';
 import { ShortcutField } from './ShortcutField';
 
 const api = window.deskglass;
@@ -52,6 +53,9 @@ export function GeneralSettings({ snapshot }: { snapshot: AppSnapshot }) {
           Abrir pasta
         </button>
       </div>
+
+      <h2 className="page__section">Backup</h2>
+      <BackupSection readOnly={snapshot.readOnly} />
 
       <p className="page__version">DeskGlass {snapshot.version}</p>
     </section>

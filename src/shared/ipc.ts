@@ -1,4 +1,5 @@
 import type { AppearanceStyle, CustomTheme } from './appearance';
+import type { BackupResult } from './backup';
 import type { AudioChange, AudioResult, AudioState } from './audio';
 import type { CardPatch } from './cards';
 import type { PlaceResult } from './places';
@@ -82,6 +83,10 @@ export interface InvokeChannels {
   'ui:set-edit-mode': { args: [on: boolean]; result: void };
   'ui:open-settings': { args: [cardId?: string]; result: void };
   'app:open-data-folder': { args: []; result: void };
+  /** Salva tudo num arquivo escolhido pela pessoa. */
+  'backup:export': { args: [includeClipboard: boolean]; result: BackupResult };
+  /** Troca tudo pelo conteúdo de um arquivo, com confirmação e cópia de segurança antes. */
+  'backup:import': { args: []; result: BackupResult };
 }
 
 /** Resultado de abrir um atalho (o alvo sumiu ou o Windows não conseguiu abrir). */
@@ -158,6 +163,8 @@ export const INVOKE_CHANNELS = [
   'ui:set-edit-mode',
   'ui:open-settings',
   'app:open-data-folder',
+  'backup:export',
+  'backup:import',
 ] as const satisfies readonly (keyof InvokeChannels)[];
 
 export const SEND_CHANNELS = [

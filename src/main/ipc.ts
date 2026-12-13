@@ -60,6 +60,8 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
     InvokeChannels['ui:open-settings']['args']
   >,
   'app:open-data-folder': z.tuple([]),
+  'backup:export': z.tuple([z.boolean()]),
+  'backup:import': z.tuple([]),
 };
 
 const sendSchemas: { [K in keyof SendChannels]: z.ZodType<SendChannels[K]> } = {

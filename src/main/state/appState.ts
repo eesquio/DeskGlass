@@ -39,6 +39,11 @@ export class AppState extends EventEmitter<{ changed: [] }> {
     return this.repo.readOnly;
   }
 
+  /** Documento inteiro (para exportar). */
+  get document(): ConfigDocument {
+    return this.doc;
+  }
+
   card(id: string): CardInstance | undefined {
     return this.doc.cards.find((c) => c.id === id);
   }
@@ -67,6 +72,12 @@ export class AppState extends EventEmitter<{ changed: [] }> {
   update(fn: (doc: ConfigDocument) => ConfigDocument): void {
     const next = fn(this.doc);
     if (next !== this.doc) this.commit(next);
+  }
+
+  /** Troca tudo (backup importado, já validado). Sai do modo de edição. */
+  replace(doc: ConfigDocument): void {
+    this.edit = false;
+    this.commit(doc);
   }
 
   setEditMode(on: boolean): void {

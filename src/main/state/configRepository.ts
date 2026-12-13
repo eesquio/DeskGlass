@@ -39,6 +39,14 @@ export const configMigrations: Migration[] = [
   { from: 1, migrate: migrateV1 },
 ];
 
+/** Formato de `config.json`, também usado para conferir um backup importado. */
+export const configSpec = {
+  id: 'config',
+  version: CONFIG_VERSION,
+  schema: configSchema,
+  migrations: configMigrations,
+};
+
 export function createConfigRepository(dataDir: string): DocumentRepository<ConfigDocument> {
   return createJsonRepository<ConfigDocument>({
     filePath: join(dataDir, 'config.json'),
