@@ -33,6 +33,12 @@ import { searchPlaces } from './services/places';
 import { WeatherService, createWeatherCache } from './services/weatherService';
 import { HelperClient } from './services/helper';
 import { SystemStatsService } from './services/systemStats';
+import { AudioCommands } from './services/audioService';
+import { LiveStateService } from './services/liveState';
+import { createSetRadio } from './services/radioService';
+import type { RadioState } from '@shared/radios';
+import { groupSessions, type AudioState, type RawAudioState } from '@shared/audio';
+import { SETTINGS_PAGES } from '@shared/settingsPages';
 import { createShortcutActions } from './services/shortcuts';
 import { WidgetDataService, createDomainRepository } from './services/widgetData';
 import { AlertScheduler } from './services/alertScheduler';
@@ -156,7 +162,7 @@ async function start(): Promise<void> {
   };
   syncWeather();
 
-  // Helper nativo (disco e rede; volume e rádios na Fase 5): iniciado no primeiro pedido.
+  // Helper nativo (disco e rede, volume e rádios): iniciado no primeiro pedido.
   const helper = new HelperClient({
     executable: join(app.getAppPath(), 'resources', 'native', 'deskglass-helper.exe').replace(
       'app.asar',
@@ -174,6 +180,37 @@ async function start(): Promise<void> {
       state.settings.cardsVisible && state.cards.some((c) => c.widgetType === 'disknet'),
     );
   syncSystemStats();
+
+  // Volume por aplicativo: relê a cada segundo (o volume também muda fora do app).
+  const audio = new LiveStateService<AudioState>({
+    read: async () => {
+      const { devices, master, sessions } = await helper.request<RawAudioState>('audio.state');
+      return { devices, master, apps: groupSessions(sessions) };
+    },
+    everyMs: 1000,
+    onUpdate: (next) => broadcast('audio:changed', next),
+    logger: console,
+  });
+  const audioCommands = new AudioCommands(helper, {
+    // Uma leitura começada antes do comando traria o valor antigo de volta à tela.
+    onStart: () => audio.invalidate(),
+    onIdle: () => audio.refresh(),
+  });
+  const hasVisibleCard = (type: string) =>
+    state.settings.cardsVisible && state.cards.some((c) => c.widgetType === type);
+  const syncAudio = () => audio.setActive(hasVisibleCard('volume'));
+  syncAudio();
+
+  // Atalhos do sistema: o Wi-Fi e o Bluetooth também podem ser trocados fora do app.
+  const radios = new LiveStateService<RadioState>({
+    read: () => helper.request<RadioState>('radios.state'),
+    everyMs: 3000,
+    onUpdate: (next) => broadcast('radios:changed', next),
+    logger: console,
+  });
+  const setRadio = createSetRadio(helper, radios);
+  const syncRadios = () => radios.setActive(hasVisibleCard('systoggles'));
+  syncRadios();
 
   // Atalhos rápidos: o principal abre o alvo gravado nos dados (nunca um caminho da tela).
   const shortcutActions = createShortcutActions({
@@ -216,6 +253,8 @@ async function start(): Promise<void> {
     cards.sync();
     syncWeather();
     syncSystemStats();
+    syncAudio();
+    syncRadios();
     syncClipboard();
     alerts.reschedule();
     broadcast('state:changed', snapshot());
@@ -312,6 +351,13 @@ async function start(): Promise<void> {
       'places:search': (_e, query) => searchPlaces(net.fetch, query),
       'weather:get': () => weather.entries(),
       'system:get': () => systemStats.get(),
+      'audio:get': () => audio.get(),
+      'audio:set-master': (_e, change) => audioCommands.setMaster(change),
+      'audio:set-app': (_e, key, change) => audioCommands.setApp(key, change),
+      'audio:set-device': (_e, id) => audioCommands.setDevice(id),
+      'radios:get': () => radios.get(),
+      'radios:set': (_e, kind, on) => setRadio(kind, on),
+      'windows:open-settings': (_e, page) => shell.openExternal(SETTINGS_PAGES[page]),
       'data:get': (_e, domain) => widgetData.get(domain),
       'data:mutate': (_e, domain, op) => widgetData.mutate(domain, op),
       'clipboard:write-text': (_e, text) => clipboard.writeText(text),
@@ -398,6 +444,8 @@ async function start(): Promise<void> {
     event.preventDefault();
     weather.dispose();
     systemStats.dispose();
+    audio.dispose();
+    radios.dispose();
     stopClipboard?.();
     helper.dispose();
     alerts.stop();

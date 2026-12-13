@@ -5,8 +5,13 @@ import { appearanceStyleSchema, themeNameSchema } from '@shared/appearance';
 import { settingsSchema } from '@shared/config';
 import { placeQuerySchema } from '@shared/places';
 import type { InvokeChannels, SendChannels } from '@shared/ipc';
+import { settingsPageNames } from '@shared/settingsPages';
 
 const cardId = z.string().min(1).max(100);
+
+const audioChange = z
+  .object({ volume: z.number().min(0).max(1).optional(), muted: z.boolean().optional() })
+  .strict();
 
 /** Validação dos argumentos de cada canal (tudo que vem do renderer é tratado como não confiável). */
 const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K]['args']> } = {
@@ -26,6 +31,13 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'places:search': z.tuple([placeQuerySchema]),
   'weather:get': z.tuple([]),
   'system:get': z.tuple([]),
+  'audio:get': z.tuple([]),
+  'audio:set-master': z.tuple([audioChange]),
+  'audio:set-app': z.tuple([z.string().min(1).max(2048), audioChange]),
+  'audio:set-device': z.tuple([z.string().min(1).max(300)]),
+  'radios:get': z.tuple([]),
+  'radios:set': z.tuple([z.enum(['wifi', 'bluetooth']), z.boolean()]),
+  'windows:open-settings': z.tuple([z.enum(settingsPageNames)]),
   'data:get': z.tuple([z.string().min(1).max(40)]),
   // A operação é validada pelo schema do próprio domínio (WidgetDataService).
   'data:mutate': z.tuple([z.string().min(1).max(40), z.unknown()]),

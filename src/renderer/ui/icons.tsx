@@ -142,3 +142,42 @@ export const PinIcon = (p: IconProps) => (
     <path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5" />
   </svg>
 );
+
+export const SpeakerIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 9v6h4l5 4V5L8 9z" />
+    <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+  </svg>
+);
+
+export const SpeakerMutedIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 9v6h4l5 4V5L8 9z" />
+    <path d="m17 9.5 5 5m0-5-5 5" />
+  </svg>
+);
+
+export const ChevronDownIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+export const WifiIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M2.5 9a14 14 0 0 1 19 0M6 12.8a9 9 0 0 1 12 0M9.3 16.4a4 4 0 0 1 5.4 0" />
+    <path d="M12 20h.01" />
+  </svg>
+);
+
+export const BluetoothIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="m6.5 7 11 10-5.5 5V2l5.5 5-11 10" />
+  </svg>
+);
+
+export const AirplaneIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M10.5 9V4.5a1.5 1.5 0 0 1 3 0V9l8 5v2l-8-2.5V18l2.5 2v1.5L12 20.500l-4 1V20l2.500-2v-4.500l-8 2.500v-2z" />
+  </svg>
+);

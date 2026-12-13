@@ -21,4 +21,22 @@ describe.skipIf(!existsSync(executable))('helper nativo real', () => {
       client.dispose();
     }
   });
+
+  it('lê áudio e rádios e recusa alvos que não existem (sem mudar nada no PC)', async () => {
+    const client = new HelperClient({ executable });
+    try {
+      const audio = await client.request<{ devices: unknown[]; sessions: unknown[] }>(
+        'audio.state',
+      );
+      expect(Array.isArray(audio.devices) && Array.isArray(audio.sessions)).toBe(true);
+      const radios = await client.request<{ radios: unknown[] }>('radios.state');
+      expect(Array.isArray(radios.radios)).toBe(true);
+      const missing = (method: string, params: object) =>
+        expect(client.request(method, 5000, params)).rejects.toMatchObject({ code: 'not-found' });
+      await missing('audio.setApp', { key: 'nao-existe', volume: 0.5 });
+      await missing('audio.setDevice', { id: 'nao-existe' });
+    } finally {
+      client.dispose();
+    }
+  });
 });

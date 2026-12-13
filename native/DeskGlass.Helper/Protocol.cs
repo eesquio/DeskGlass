@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace DeskGlass.Helper;
 
 /// <summary>
-/// Protocolo: pedido {"id":1,"method":"drives.list"} → resposta {"id":1,"result":…} ou
+/// Protocolo: pedido {"id":1,"method":"drives.list","params":{…}} → resposta {"id":1,"result":…} ou
 /// {"id":1,"error":{"code":"…","message":"…"}}. Sem reflexão (compatível com Native AOT).
 /// </summary>
 public static class Protocol
@@ -21,11 +21,18 @@ public static class Protocol
             if (root.TryGetProperty("id", out var idEl) && idEl.ValueKind == JsonValueKind.Number)
                 id = idEl.GetInt64();
             var method = root.TryGetProperty("method", out var m) ? m.GetString() : null;
+            var p = root.TryGetProperty("params", out var pEl) ? pEl : default;
             return method switch
             {
                 "ping" => Respond(id, w => { w.WriteStartObject(); w.WriteString("version", Version); w.WriteEndObject(); }),
                 "drives.list" => Respond(id, SystemInfo.WriteDrives),
                 "net.sample" => Respond(id, SystemInfo.WriteNetSample),
+                "audio.state" => Respond(id, Audio.WriteState),
+                "audio.setMaster" => Run(id, p, Audio.SetMaster),
+                "audio.setApp" => Run(id, p, Audio.SetApp),
+                "audio.setDevice" => Run(id, p, Audio.SetDevice),
+                "radios.state" => Respond(id, Radios.WriteState),
+                "radios.set" => Run(id, p, Radios.Set),
                 _ => Error(id, "unknown-method", $"Método desconhecido: {method}"),
             };
         }
@@ -33,10 +40,22 @@ public static class Protocol
         {
             return Error(id, "bad-request", "Pedido não é JSON válido");
         }
+        catch (HelperException ex)
+        {
+            return Error(id, ex.Code, ex.Message);
+        }
         catch (Exception ex)
         {
             return Error(id, "failed", ex.Message);
         }
+    }
+
+    /// <summary>Executa uma ação com parâmetros e responde null.</summary>
+    private static string Run(long? id, JsonElement p, Action<JsonElement> action)
+    {
+        if (p.ValueKind != JsonValueKind.Object) return Error(id, "bad-request", "Faltam os parâmetros");
+        action(p);
+        return Respond(id, w => w.WriteNullValue());
     }
 
     private static string Respond(long? id, Action<Utf8JsonWriter> writeResult)

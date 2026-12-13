@@ -15,7 +15,7 @@ class FakeProcess extends EventEmitter implements HelperProcess {
   stdout = new PassThrough();
   stderr = new PassThrough();
   killed = false;
-  written: { id: number; method: string }[] = [];
+  written: { id: number; method: string; params?: unknown }[] = [];
 
   constructor() {
     super();
@@ -25,7 +25,7 @@ class FakeProcess extends EventEmitter implements HelperProcess {
       const lines = buffer.split('\n');
       buffer = lines.pop() ?? '';
       for (const line of lines)
-        this.written.push(JSON.parse(line) as { id: number; method: string });
+        this.written.push(JSON.parse(line) as { id: number; method: string; params?: unknown });
     });
   }
 
@@ -69,6 +69,16 @@ afterEach(() => {
 });
 
 describe('HelperClient', () => {
+  it('manda os parâmetros na linha do pedido', async () => {
+    const { client, processes } = setup();
+    const done = client.request('audio.setMaster', 1000, { volume: 0.5 });
+    await tick();
+    const sent = processes[0]!.written[0]!;
+    expect(sent).toEqual({ id: sent.id, method: 'audio.setMaster', params: { volume: 0.5 } });
+    processes[0]!.reply(sent.id, null);
+    await expect(done).resolves.toBeNull();
+  });
+
   it('entrega cada resposta a quem pediu, mesmo fora de ordem', async () => {
     const { client, processes } = setup();
     const a = client.request('drives.list');

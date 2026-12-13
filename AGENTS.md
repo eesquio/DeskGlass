@@ -79,8 +79,9 @@ Antes de encerrar uma fase: também `npm run dist` e o checklist manual de `docs
 - Renderers mandam **operações** (`data:mutate`), nunca o documento: o principal valida com zod,
   aplica o redutor puro, valida o resultado, grava e transmite (`data:changed`).
 - Helper nativo (`native/DeskGlass.Helper`, .NET 10 Native AOT): processo filho com uma mensagem
-  JSON por linha no stdio (`{"id","method"}` → `{"id","result"}` ou `{"id","error"}`); cliente em
+  JSON por linha no stdio (`{"id","method","params"}` → `{"id","result"}` ou `{"id","error"}`); cliente em
   `src/main/services/helper.ts`. Método novo = `Protocol.cs` + tipo no cliente. Sem rede.
+  Leituras periódicas usam `LiveStateService` (principal) e `createLiveStore` (renderer).
 - Avisos com hora marcada (lembretes, fim de timer) passam pelo `AlertScheduler` do principal
   (espera máxima de 60 s, reavalia ao retomar/desbloquear/mudar o relógio); o domínio informa os
   avisos pendentes (`alerts`) e registra o disparo (`fire`), gravado na hora.

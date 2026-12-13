@@ -4,6 +4,30 @@ Todas as mudanças relevantes do DeskGlass. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [semântico](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-12-13
+
+Fase 5: volume por aplicativo e atalhos do sistema.
+
+### Adicionado
+
+- Widget Volume por aplicativo: volume e mudo de cada programa (com o ícone do Windows), volume
+  geral e escolha da saída de áudio; modelos completo, só programas e só volume geral; opção de
+  mostrar só o que está tocando.
+- Widget Atalhos do sistema: liga e desliga Wi-Fi e Bluetooth, com segundo clique antes de desligar
+  (configurável). O modo avião mostra o estado e abre a página do Windows, que não oferece a troca a
+  outros programas. Sem adaptador, bloqueado ou sem permissão, o card explica e abre a página certa.
+- Helper nativo: áudio (Core Audio) e rádios (API pública do Windows), sem administrador.
+
+### Corrigido
+
+- O sinal sonoro dos avisos deixava a saída de áudio aberta até o app fechar: o Windows via o
+  DeskGlass tocando o tempo todo.
+- Soltar o mouse fora do card durante um arraste não deixa mais o card bloqueando cliques.
+
+### Segurança e privacidade
+
+- As páginas das Configurações do Windows abertas pelo app vêm de uma lista fixa.
+
 ## [0.4.0] - 2026-12-10
 
 Fase 4: widgets de sistema e o helper nativo.

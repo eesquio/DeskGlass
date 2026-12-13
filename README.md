@@ -4,7 +4,7 @@ Widgets em cards de vidro na área de trabalho do Windows 11. Os cards ficam atr
 continuam visíveis com Win+D, guardam posição e tamanho por monitor e não atrapalham o clique
 nos ícones da área de trabalho.
 
-Versão atual: **0.4.0** (Fase 4 de 6). Veja o [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.5.0** (Fase 5 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## O que já funciona
 
@@ -40,6 +40,11 @@ Versão atual: **0.4.0** (Fase 4 de 6). Veja o [CHANGELOG](CHANGELOG.md).
   do Windows ou arrastando do Explorer ou do navegador para a lista.
 - **Disco e rede**: espaço usado e livre de cada unidade (aviso acima de 90%) e velocidade de
   download e upload em tempo real, com gráfico do último minuto; em Mbps ou MB/s.
+- **Volume por aplicativo**: volume e mudo de cada programa, volume geral e escolha da saída de
+  áudio (a de mídia; a saída de chamadas continua como você escolheu no Windows).
+- **Atalhos do sistema**: liga e desliga o Wi-Fi e o Bluetooth sem administrador, com um segundo
+  clique antes de desligar. O Windows não deixa outros programas trocarem o modo avião: o card
+  mostra o estado e abre a página dele.
 - **Aparência** por card: cor e opacidade do fundo, desfoque do Windows (Vidro ou Acrílico), cor
   do texto e de destaque, cantos, borda, sombra ou brilho, fonte e tamanho do texto, com
   pré-visualização ao vivo de cada modelo.
@@ -55,7 +60,7 @@ Versão atual: **0.4.0** (Fase 4 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## Instalação
 
-Execute `DeskGlass-Setup-0.4.0.exe`. A instalação é por usuário (não pede administrador) e cria um
+Execute `DeskGlass-Setup-0.5.0.exe`. A instalação é por usuário (não pede administrador) e cria um
 atalho no menu Iniciar. O instalador ainda não é assinado digitalmente; o Windows SmartScreen pode
 pedir confirmação ("Mais informações" → "Executar assim mesmo").
 
@@ -107,5 +112,5 @@ Documentação técnica:
 - [docs/integracao-desktop.md](docs/integracao-desktop.md) — como os cards ficam na área de trabalho
 - [docs/testes-manuais.md](docs/testes-manuais.md) — checklist manual (Win+D, monitores, suspensão…)
 - `scripts/checar-desktop.ps1` — automatiza parte do checklist
-- `native/DeskGlass.Helper` — helper .NET 10 (Native AOT) que lê unidades e contadores de rede;
+- `native/DeskGlass.Helper` — helper .NET 10 (Native AOT) que lê unidades e contadores de rede e ajusta volume, Wi-Fi e Bluetooth;
   conversa com o app por stdio, uma mensagem JSON por linha, e fecha sozinho com o app

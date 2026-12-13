@@ -6,7 +6,9 @@
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- API do Windows 10+ (WinRT), para os rádios. -->
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>deskglass-helper</AssemblyName>
     <RootNamespace>DeskGlass.Helper</RootNamespace>
@@ -14,11 +16,25 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <PublishAot>true</PublishAot>
-    <RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion>
     <InvariantGlobalization>true</InvariantGlobalization>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <OptimizationPreference>Size</OptimizationPreference>
     <DebugType>none</DebugType>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
   </PropertyGroup>
+
+  <!--
+    Fixa só o runtime e o ILCompiler. RuntimeFrameworkVersion valeria também para o pacote do SDK do
+    Windows (que tem outra numeração) e quebraria a restauração.
+  -->
+  <Target Name="PinRuntime" BeforeTargets="ProcessFrameworkReferences">
+    <ItemGroup>
+      <KnownFrameworkReference Condition="'%(Identity)' == 'Microsoft.NETCore.App' and '%(TargetFramework)' == 'net10.0'">
+        <LatestRuntimeFrameworkVersion>10.0.14</LatestRuntimeFrameworkVersion>
+      </KnownFrameworkReference>
+      <KnownILCompilerPack Condition="'%(Identity)' == 'Microsoft.DotNet.ILCompiler' and '%(TargetFramework)' == 'net10.0'">
+        <ILCompilerPackVersion>10.0.14</ILCompilerPackVersion>
+      </KnownILCompilerPack>
+    </ItemGroup>
+  </Target>
 </Project>
