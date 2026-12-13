@@ -82,7 +82,8 @@ Para desinstalar: Configurações do Windows → Aplicativos → DeskGlass. Seus
   é criptografado: guarde-o como guardaria suas notas. O histórico da área de transferência fica
   fora, a menos que você marque a opção. Importar **substitui** o que existe; a cópia do estado
   anterior fica em `backups\antes-da-restauracao-<data>.deskglass` e pode ser importada do mesmo
-  jeito (o histórico da área de transferência não entra nessa cópia).
+  jeito (o histórico da área de transferência não entra nessa cópia). Um backup sem o histórico
+  também não apaga o atual: ele continua guardado até você limpá-lo.
 - Ao atualizar da 0.1.0, o `config.json` é convertido sozinho para o novo formato, sem perder cards
   nem posições; a versão anterior fica guardada em `backups\`.
 - Toda gravação é atômica (arquivo temporário + troca) e há cópias de segurança automáticas,

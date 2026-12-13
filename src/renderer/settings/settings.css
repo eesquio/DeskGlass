@@ -705,6 +705,10 @@ kbd {
 }
 
 /* ---------- Backup ---------- */
+.page__text + .options {
+  margin-top: 12px;
+}
+
 .backup__actions {
   display: flex;
   gap: 8px;
