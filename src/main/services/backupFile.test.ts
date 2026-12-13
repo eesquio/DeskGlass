@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import type { CardInstance } from '@shared/config';
 import type { DataDomain } from '@widgets/data';
+import { dataDomain as reminders } from '@widgets/reminders/main';
 import { parseBackup, serializeBackup, settleAlerts, type DocSpec } from './backupFile';
 
 const config: DocSpec = {
@@ -77,6 +79,33 @@ describe('settleAlerts', () => {
     } as unknown as DataDomain;
     const ctx = { cards: [], timeZone: 'UTC', now: 100 };
     expect(settleAlerts(domain, [10, 50, 100, 200], ctx)).toEqual([200]);
+  });
+
+  it('lembretes de verdade: os vencidos se calam, os próximos continuam', () => {
+    const now = Date.UTC(2026, 11, 14, 12);
+    const reminder = (id: string, at: string, repeat: string) => ({
+      ...{ id, title: id, notes: '', at, repeat, sound: true, enabled: true },
+      handledUntil: Date.UTC(2026, 0, 1),
+    });
+    const doc = {
+      schemaVersion: 1,
+      reminders: [
+        reminder('único vencido', '2026-03-01T09:00', 'none'),
+        reminder('diário', '2026-02-01T09:00', 'daily'),
+        reminder('futuro', '2026-12-20T09:00', 'none'),
+      ],
+    };
+    const ctx = {
+      cards: [{ id: 'c', widgetType: 'reminders' } as CardInstance],
+      timeZone: 'UTC',
+      now,
+    };
+    const domain = reminders as DataDomain<unknown, unknown>;
+    expect(domain.alerts!(doc, ctx).some((a) => a.at <= now)).toBe(true);
+    const settled = settleAlerts(domain, doc, ctx);
+    const next = domain.alerts!(settled, ctx);
+    expect(next.filter((a) => a.at <= now)).toEqual([]);
+    expect(next.map((a) => a.title).sort()).toEqual(['diário', 'futuro']);
   });
 
   it('domínio sem avisos fica igual', () => {
