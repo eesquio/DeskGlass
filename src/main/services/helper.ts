@@ -6,7 +6,7 @@ import type { Logger } from '../storage/repository';
 
 /**
  * Cliente do helper nativo (native/DeskGlass.Helper): um processo filho que responde pedidos em
- * JSON, uma linha por mensagem, via stdio. O helper só lê informações do sistema; se faltar ou
+ * JSON, uma linha por mensagem, via stdio. O helper lê o sistema e ajusta volume e rádios; se faltar ou
  * cair, os widgets mostram "indisponível" e o resto do app segue normal.
  */
 
@@ -89,7 +89,7 @@ export class HelperClient {
     return 'idle';
   }
 
-  request<T>(method: string, timeoutMs = 5000): Promise<T> {
+  request<T>(method: string, timeoutMs = 5000, params?: object): Promise<T> {
     let proc: HelperProcess;
     try {
       proc = this.ensureStarted();
@@ -107,7 +107,7 @@ export class HelperClient {
         }
       }, timeoutMs);
       this.pending.set(id, { method, resolve: resolve as (v: unknown) => void, reject, timer });
-      proc.stdin.write(JSON.stringify({ id, method }) + '\n');
+      proc.stdin.write(JSON.stringify({ id, method, params }) + '\n');
     });
   }
 
