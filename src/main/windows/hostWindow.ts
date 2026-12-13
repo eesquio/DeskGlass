@@ -74,7 +74,11 @@ export function createHostWindow(
       : { action: 'deny' },
   );
   host.webContents.on('did-create-window', (win, details) => {
-    onCardWindow(details.frameName.slice(CARD_FRAME_PREFIX.length), win);
+    const id = details.frameName.slice(CARD_FRAME_PREFIX.length);
+    win.webContents.on('did-finish-load', () => {
+      if (!host.isDestroyed()) host.webContents.send('card:loaded', id);
+    });
+    onCardWindow(id, win);
   });
 
   const target = rendererUrl('host', query);

@@ -105,6 +105,8 @@ export interface EventChannels {
   /** Retomou da suspensão, desbloqueou ou o horário mudou: relógios devem se atualizar. */
   'clock:refresh': [];
   'settings:select-card': [id: string];
+  /** A janela do card terminou de carregar (só o host recebe). */
+  'card:loaded': [id: string];
   'weather:changed': [entries: WeatherEntries];
   /** Nova leitura de disco e rede (a cada segundo, só com um card de Disco e rede visível). */
   'system:stats': [stats: SystemStats];
@@ -177,6 +179,7 @@ export const EVENT_CHANNELS = [
   'state:changed',
   'clock:refresh',
   'settings:select-card',
+  'card:loaded',
   'weather:changed',
   'system:stats',
   'audio:changed',

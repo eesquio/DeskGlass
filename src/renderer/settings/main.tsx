@@ -1,3 +1,4 @@
+import '@ui/zodSetup';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@ui/glass.css';
