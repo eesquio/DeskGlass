@@ -4,7 +4,7 @@ Widgets em cards de vidro na área de trabalho do Windows 11. Os cards ficam atr
 continuam visíveis com Win+D, guardam posição e tamanho por monitor e não atrapalham o clique
 nos ícones da área de trabalho.
 
-Versão atual: **0.6.0** (Fase 6 de 6). Veja o [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.6.0**. Veja o [CHANGELOG](CHANGELOG.md).
 
 ## O que já funciona
 
@@ -62,7 +62,8 @@ Versão atual: **0.6.0** (Fase 6 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## Instalação
 
-Execute `DeskGlass-Setup-0.6.0.exe`. A instalação é por usuário (não pede administrador) e cria um
+Baixe o `DeskGlass-Setup-0.6.0.exe` em
+[Releases](https://github.com/eesquio/DeskGlass/releases/latest) e execute. A instalação é por usuário (não pede administrador) e cria um
 atalho no menu Iniciar. O instalador ainda não é assinado digitalmente; o Windows SmartScreen pode
 pedir confirmação ("Mais informações" → "Executar assim mesmo").
 
