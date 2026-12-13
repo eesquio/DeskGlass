@@ -5,7 +5,7 @@
   "description": "Widgets em cards de vidro para a área de trabalho do Windows 11",
   "main": "out/main/index.js",
   "author": "DeskGlass",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "electron-vite dev",

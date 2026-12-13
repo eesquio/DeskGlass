@@ -137,3 +137,7 @@ Documentação técnica:
 - `scripts/checar-desktop.ps1` — automatiza parte do checklist
 - `native/DeskGlass.Helper` — helper .NET 10 (Native AOT) que lê unidades e contadores de rede e ajusta volume, Wi-Fi e Bluetooth;
   conversa com o app por stdio, uma mensagem JSON por linha, e fecha sozinho com o app
+
+## Licença
+
+[MIT](LICENSE): você pode usar, modificar e distribuir, mantendo o aviso de autoria. Sem garantias.
