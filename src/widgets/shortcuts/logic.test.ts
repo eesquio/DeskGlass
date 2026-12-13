@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_SHORTCUTS,
+  addProblem,
   applyShortcutsOp,
   describeShortcuts,
   displayLabel,
@@ -112,5 +113,24 @@ describe('redutor', () => {
         ]),
       ),
     ).toBe('2 atalhos');
+  });
+});
+
+describe('addProblem', () => {
+  const content = run([{ type: 'add', kind: 'path', target: 'C:\\Pasta' }]);
+
+  it('diz por que um item não entra, e null quando entra', () => {
+    expect(addProblem(content, 'path', 'C:\\Outra')).toBeNull();
+    expect(addProblem(content, 'path', 'c:\\pasta')).toBe('duplicate');
+    expect(addProblem(content, 'url', 'javascript:alert(1)')).toBe('invalid');
+    const full = {
+      items: Array.from({ length: MAX_SHORTCUTS }, (_, i) => ({
+        id: String(i),
+        kind: 'path' as const,
+        target: `C:\\${i}`,
+        label: '',
+      })),
+    };
+    expect(addProblem(full, 'path', 'C:\\nova')).toBe('full');
   });
 });

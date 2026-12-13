@@ -96,7 +96,7 @@ export function ShortcutsCard({ config, layout }: CardProps<ShortcutsConfig>) {
                     aria-label={gone ? `${name} (não encontrado)` : name}
                     onClick={() => void open(item)}
                   >
-                    <ShortcutIcon item={item} />
+                    <ShortcutIcon item={item} missing={gone} />
                     {labels && <span className="sc-item__label">{name}</span>}
                   </button>
                 )}

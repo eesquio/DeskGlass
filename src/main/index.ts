@@ -33,6 +33,7 @@ import { searchPlaces } from './services/places';
 import { WeatherService, createWeatherCache } from './services/weatherService';
 import { HelperClient } from './services/helper';
 import { SystemStatsService } from './services/systemStats';
+import { createBackupActions } from './app/backup';
 import { AudioCommands } from './services/audioService';
 import { LiveStateService } from './services/liveState';
 import { createSetRadio } from './services/radioService';
@@ -51,8 +52,10 @@ import { CardManager } from './windows/cardManager';
 import { createHostWindow } from './windows/hostWindow';
 import { getSettingsWindow, openSettingsWindow } from './windows/settingsWindow';
 
-// Em desenvolvimento os dados ficam separados dos da versão instalada.
-if (!app.isPackaged) app.setPath('userData', join(app.getPath('appData'), 'DeskGlass-dev'));
+// Em desenvolvimento os dados ficam separados dos da versão instalada. Os testes de ponta a ponta
+// passam a própria pasta em --user-data-dir.
+if (!app.isPackaged && !app.commandLine.hasSwitch('user-data-dir'))
+  app.setPath('userData', join(app.getPath('appData'), 'DeskGlass-dev'));
 app.setAppUserModelId('com.deskglass.app');
 
 if (!app.requestSingleInstanceLock()) {
@@ -324,6 +327,21 @@ async function start(): Promise<void> {
     }
   }
 
+  const backupFor = createBackupActions({
+    dataDir,
+    state,
+    widgetData,
+    // Nada dispara com os dados pela metade.
+    pauseAlerts: () => alerts.stop(),
+    onRestored: () => {
+      applyAutostart(state.settings.autostart);
+      applyShortcut();
+      cards.relayoutAll();
+      alerts.start();
+      broadcast('state:changed', snapshot());
+    },
+  });
+
   // Só o host (que também desenha os cards) e a janela de configurações falam IPC.
   const isTrusted = (event: { sender: WebContents }) =>
     event.sender === host.webContents || event.sender === getSettingsWindow()?.webContents;
@@ -380,6 +398,8 @@ async function start(): Promise<void> {
       'ui:set-edit-mode': (_e, on) => setEditMode(on),
       'ui:open-settings': (_e, cardId) => openSettings(cardId),
       'app:open-data-folder': () => void shell.openPath(dataDir),
+      'backup:export': (e, includeClipboard) => backupFor(e.sender).export(includeClipboard),
+      'backup:import': (e) => backupFor(e.sender).import(),
     },
     {
       'card:ready': (_e, id) => cards.markReady(id),

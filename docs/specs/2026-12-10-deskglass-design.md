@@ -150,4 +150,5 @@ Pré-visualização dos modelos na configuração usa o próprio componente `Car
 - Ícone do app gerado por script (`scripts/gerar-icones.mjs`), sem dependências.
 - `koffi` 2.x (API estável e conhecida) em vez da 3.x recém-lançada.
 - TypeScript 6.0 (o typescript-eslint ainda não suporta o 7.x).
-- Assinatura de código do instalador: decidir na Fase 6.
+- Assinatura de código do instalador: decidido na Fase 6 — sem assinatura por enquanto (exige
+  certificado pago); o README explica como ligar.

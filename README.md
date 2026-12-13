@@ -4,7 +4,7 @@ Widgets em cards de vidro na área de trabalho do Windows 11. Os cards ficam atr
 continuam visíveis com Win+D, guardam posição e tamanho por monitor e não atrapalham o clique
 nos ícones da área de trabalho.
 
-Versão atual: **0.5.0** (Fase 5 de 6). Veja o [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.6.0** (Fase 6 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 
 ## O que já funciona
 
@@ -55,12 +55,14 @@ Versão atual: **0.5.0** (Fase 5 de 6). Veja o [CHANGELOG](CHANGELOG.md).
 - Posição e tamanho **por monitor**: ao desconectar um monitor os cards vão para a área visível; ao
   reconectar voltam ao lugar original.
 - Ícone na **bandeja**: mostrar/ocultar cards, modo de edição, adicionar widget, configurações, sair.
+- **Backup**: exporta tudo para um arquivo `.deskglass` e importa de volta, com confirmação e uma
+  cópia automática do que existia antes.
 - **Iniciar com o Windows** (sem administrador) e instância única.
 - Janela de **configurações** com galeria de widgets e pré-visualização ao vivo.
 
 ## Instalação
 
-Execute `DeskGlass-Setup-0.5.0.exe`. A instalação é por usuário (não pede administrador) e cria um
+Execute `DeskGlass-Setup-0.6.0.exe`. A instalação é por usuário (não pede administrador) e cria um
 atalho no menu Iniciar. O instalador ainda não é assinado digitalmente; o Windows SmartScreen pode
 pedir confirmação ("Mais informações" → "Executar assim mesmo").
 
@@ -76,6 +78,12 @@ Para desinstalar: Configurações do Windows → Aplicativos → DeskGlass. Seus
 - Remover um card pede confirmação e diz o que será apagado junto ("3 notas", "5 tarefas").
   Lembretes e compromissos são do app todo: remover o card não os apaga. O histórico da área de
   transferência é apagado quando você remove o último card de histórico (o diálogo avisa).
+- O arquivo de backup (Configurações → Geral) traz cards, temas, configurações e todos os dados. Não
+  é criptografado: guarde-o como guardaria suas notas. O histórico da área de transferência fica
+  fora, a menos que você marque a opção. Importar **substitui** o que existe; a cópia do estado
+  anterior fica em `backups\antes-da-restauracao-<data>.deskglass` e pode ser importada do mesmo
+  jeito (o histórico da área de transferência não entra nessa cópia). Um backup sem o histórico
+  também não apaga o atual: ele continua guardado até você limpá-lo.
 - Ao atualizar da 0.1.0, o `config.json` é convertido sozinho para o novo formato, sem perder cards
   nem posições; a versão anterior fica guardada em `backups\`.
 - Toda gravação é atômica (arquivo temporário + troca) e há cópias de segurança automáticas,
@@ -99,6 +107,7 @@ npm run dev              # app em desenvolvimento (dados em %APPDATA%\DeskGlass-
 npm run typecheck        # checagem de tipos
 npm run lint             # ESLint
 npm test                 # testes Vitest
+npm run test:e2e         # compila e testa o app de verdade (abre janelas por ~20 s)
 npm run build:native     # compila o helper .NET para resources/native/
 npm run build            # helper + app, para out/
 npm run dist             # gera o instalador em release/
@@ -106,6 +115,19 @@ npm run dist             # gera o instalador em release/
 
 Se o `npm install` rodar com scripts desativados, o binário do Electron não é baixado; rode
 `node node_modules/electron/install.js` uma vez.
+
+### Assinatura do instalador
+
+A versão atual sai sem assinatura digital, que exige um certificado pago em nome de quem publica.
+Para assinar, defina `CSC_LINK` (arquivo `.pfx`) e `CSC_KEY_PASSWORD` antes de `npm run dist`: o
+electron-builder assina o app e o instalador sozinho.
+
+### Atualização automática
+
+Ainda não existe: para atualizar, rode o instalador novo por cima (os dados são mantidos e
+convertidos). Ela exigiria uma segunda chamada de rede além do Open-Meteo, e por isso ficou fora até
+haver uma decisão sobre onde publicar as versões. O versionamento semântico, o instalador NSIS por
+usuário e as migrações de dados já são os que o `electron-updater` espera.
 
 Documentação técnica:
 

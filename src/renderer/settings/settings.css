@@ -703,3 +703,26 @@ kbd {
   gap: 6px;
   margin-top: 8px;
 }
+
+/* ---------- Backup ---------- */
+.page__text + .options {
+  margin-top: 12px;
+}
+
+.backup__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.backup__message {
+  max-width: 70ch;
+  margin: 12px 0 0;
+  color: var(--s-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.backup__message.is-error {
+  color: var(--s-warn);
+}

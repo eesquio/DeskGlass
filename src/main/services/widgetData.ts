@@ -63,6 +63,11 @@ export class WidgetDataService {
     return [...this.domains.values()];
   }
 
+  /** Algum documento veio de uma versão mais nova do app. */
+  get readOnly(): boolean {
+    return [...this.repos.values()].some((r) => r.readOnly);
+  }
+
   get(domainId: string): unknown {
     this.domain(domainId);
     return this.docs.get(domainId);

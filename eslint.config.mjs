@@ -42,7 +42,13 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/main/**/*.ts', 'src/preload/**/*.ts', 'scripts/**/*.{js,mjs}', '*.config.*'],
+    files: [
+      'src/main/**/*.ts',
+      'src/preload/**/*.ts',
+      'e2e/**/*.ts',
+      'scripts/**/*.{js,mjs}',
+      '*.config.*',
+    ],
     languageOptions: { globals: globals.node },
   },
   prettier,
