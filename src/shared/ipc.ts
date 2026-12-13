@@ -1,7 +1,10 @@
 import type { AppearanceStyle, CustomTheme } from './appearance';
+import type { AudioChange, AudioResult, AudioState } from './audio';
 import type { CardPatch } from './cards';
 import type { PlaceResult } from './places';
 import type { AppSettings, CardInstance } from './config';
+import type { LiveState } from './live';
+import type { SettingsPage } from './settingsPages';
 import type { SystemStats } from './systemStats';
 import type { WeatherEntries } from './weather';
 
@@ -50,6 +53,13 @@ export interface InvokeChannels {
   'weather:get': { args: []; result: WeatherEntries };
   /** Última leitura de disco e rede (helper nativo). */
   'system:get': { args: []; result: SystemStats };
+  /** Saídas, volume geral e programas com áudio. */
+  'audio:get': { args: []; result: LiveState<AudioState> };
+  'audio:set-master': { args: [change: AudioChange]; result: AudioResult };
+  'audio:set-app': { args: [key: string, change: AudioChange]; result: AudioResult };
+  'audio:set-device': { args: [id: string]; result: AudioResult };
+  /** Abre uma página das Configurações do Windows (lista fixa). */
+  'windows:open-settings': { args: [page: SettingsPage]; result: void };
   /** Documento de conteúdo de um domínio (notas, tarefas...), ex.: `data/notes.json`. */
   'data:get': { args: [domain: string]; result: unknown };
   /** Aplica uma operação ao domínio (validada no principal); retorna o documento novo. */
@@ -89,6 +99,8 @@ export interface EventChannels {
   'weather:changed': [entries: WeatherEntries];
   /** Nova leitura de disco e rede (a cada segundo, só com um card de Disco e rede visível). */
   'system:stats': [stats: SystemStats];
+  /** O áudio mudou (só com um card de Volume visível). */
+  'audio:changed': [state: LiveState<AudioState>];
   'data:changed': [domain: string, doc: unknown];
   /** Um aviso com som disparou: o host toca o sinal (só ele, mesmo com os cards ocultos). */
   'alert:sound': [];
@@ -121,6 +133,11 @@ export const INVOKE_CHANNELS = [
   'places:search',
   'weather:get',
   'system:get',
+  'audio:get',
+  'audio:set-master',
+  'audio:set-app',
+  'audio:set-device',
+  'windows:open-settings',
   'data:get',
   'data:mutate',
   'clipboard:write-text',
@@ -147,6 +164,7 @@ export const EVENT_CHANNELS = [
   'settings:select-card',
   'weather:changed',
   'system:stats',
+  'audio:changed',
   'data:changed',
   'alert:sound',
 ] as const satisfies readonly (keyof EventChannels)[];

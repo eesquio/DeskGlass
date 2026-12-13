@@ -6,6 +6,7 @@ import {
   type WeatherLocation,
 } from '@shared/weather';
 import type { PlaceResult } from '@shared/places';
+import type { SettingsPage } from '@shared/settingsPages';
 
 /**
  * Serviços do processo principal disponíveis aos widgets (a rede só existe lá).
@@ -87,4 +88,11 @@ export function pickPath(kind: 'file' | 'folder'): Promise<string | null> {
 /** Caminho no disco de um arquivo solto na janela ('' se não vier do disco). */
 export function pathForFile(file: File): string {
   return api.pathForFile(file);
+}
+
+// ---------- Windows ----------
+
+/** Abre uma página das Configurações do Windows. */
+export function openWindowsSettings(page: SettingsPage): void {
+  void api.invoke('windows:open-settings', page);
 }

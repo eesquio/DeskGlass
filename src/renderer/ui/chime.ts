@@ -4,6 +4,8 @@
  */
 
 let context: AudioContext | null = null;
+/** Osciladores ainda tocando (dois avisos podem se sobrepor). */
+let playing = 0;
 
 /** Notas (Hz) e início (s) de cada uma; o arpejo toca duas vezes. */
 const NOTES: readonly [number, number][] = [
@@ -39,6 +41,12 @@ export function playChime(volume = 0.22): void {
         osc.frequency.value = frequency * mult;
         partial.gain.value = level;
         osc.connect(partial).connect(gain);
+        playing++;
+        // Acabou: solta a saída de áudio. Aberta, ela faz o Windows achar que o app está sempre
+        // tocando (aparece no volume e pode impedir a suspensão do PC).
+        osc.onended = () => {
+          if (--playing === 0) void ctx.suspend();
+        };
         osc.start(at);
         osc.stop(at + 0.95);
       }

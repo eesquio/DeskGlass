@@ -22,13 +22,26 @@ function useInteractiveTracking(cardId: string, enabled: boolean): void {
       api.send('card:interactive', cardId, on);
     };
     // O alvo é um Element de outro documento: `instanceof` não funciona entre janelas.
-    const onMove = (e: MouseEvent) =>
-      update(Boolean((e.target as Element | null)?.closest?.('[data-interactive]')));
-    const onLeave = () => update(false);
+    const check = (target: Element | null) =>
+      update(Boolean(target?.closest?.('[data-interactive]')));
+    // Botão pressionado num controle (arrastando o volume): se o card largasse o mouse agora, o
+    // controle nunca receberia o "soltar". Espera o botão subir.
+    const dragging = (e: MouseEvent) => current && e.buttons !== 0;
+    const onMove = (e: MouseEvent) => {
+      if (!dragging(e)) check(e.target as Element | null);
+    };
+    // Durante um arraste o alvo do evento é sempre o controle: olha o que há sob o ponteiro (nada,
+    // se o botão foi solto fora do card).
+    const onUp = (e: MouseEvent) => check(doc.elementFromPoint(e.clientX, e.clientY));
+    const onLeave = (e: MouseEvent) => {
+      if (!dragging(e)) update(false);
+    };
     doc.addEventListener('mousemove', onMove);
+    doc.addEventListener('mouseup', onUp);
     doc.documentElement.addEventListener('mouseleave', onLeave);
     return () => {
       doc.removeEventListener('mousemove', onMove);
+      doc.removeEventListener('mouseup', onUp);
       doc.documentElement.removeEventListener('mouseleave', onLeave);
       update(false);
     };

@@ -1,0 +1,223 @@
+/* Volume por aplicativo: saída e volume geral em cima, um controle por programa embaixo. */
+.vol {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  padding: 0.7em 0.8em;
+  font-size: calc(var(--dg-font-scale, 1) * 13px);
+  overflow: hidden;
+}
+
+.vol.is-stale .vol-master,
+.vol.is-stale .vol-apps {
+  opacity: 0.55;
+}
+
+.vol-empty {
+  margin: auto;
+  color: var(--dg-muted);
+  text-align: center;
+}
+
+.vol-note {
+  flex: none;
+  margin: 0;
+  color: var(--dg-muted);
+  font-size: 0.85em;
+}
+
+.vol-note button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dg-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.vol-master {
+  flex: none;
+}
+
+.vol--completo .vol-master {
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--dg-line);
+}
+
+.vol--geral {
+  justify-content: safe center;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* Saída de áudio */
+.vol-output__current {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  max-width: 100%;
+  padding: 0.2em 0.35em;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+button.vol-output__current {
+  cursor: pointer;
+}
+
+.vol-output__current span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vol-output__current svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: var(--dg-muted);
+}
+
+.vol-output__list {
+  margin: 0.2em 0 0.4em;
+  padding: 0;
+  list-style: none;
+}
+
+.vol-output__list button {
+  width: 100%;
+  padding: 0.35em 0.6em;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vol-output__list button[aria-pressed='true'] {
+  color: var(--dg-accent);
+  font-weight: 600;
+}
+
+button.vol-output__current:hover,
+.vol-output__list button:hover {
+  background: var(--dg-fill);
+}
+
+.vol button:focus-visible,
+.vol-slider:focus-visible {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: -2px;
+}
+
+/* Programas */
+.vol-apps {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vol-apps li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.vol-app {
+  flex: 1;
+  min-width: 0;
+}
+
+.vol-app__name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dg-muted);
+}
+
+/* Tocando agora: nome em destaque. */
+.is-playing .vol-app__name {
+  color: var(--dg-text);
+  font-weight: 600;
+}
+
+.vol-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.vol-icon--letter {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--dg-fill);
+  font-weight: 700;
+}
+
+.vol-level {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.vol-level .vol-muted {
+  color: var(--dg-accent);
+}
+
+.vol-value {
+  flex: none;
+  width: 2.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.vol-slider {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.vol-slider::-webkit-slider-runnable-track,
+.vol-slider.is-static {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--dg-accent) var(--fill), var(--dg-line) var(--fill));
+}
+
+.vol-slider.is-muted::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--dg-muted) var(--fill), var(--dg-line) var(--fill));
+}
+
+.vol-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dg-text);
+}

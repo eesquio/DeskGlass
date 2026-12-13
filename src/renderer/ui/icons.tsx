@@ -142,3 +142,23 @@ export const PinIcon = (p: IconProps) => (
     <path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5" />
   </svg>
 );
+
+export const SpeakerIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 9v6h4l5 4V5L8 9z" />
+    <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+  </svg>
+);
+
+export const SpeakerMutedIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 9v6h4l5 4V5L8 9z" />
+    <path d="m17 9.5 5 5m0-5-5 5" />
+  </svg>
+);
+
+export const ChevronDownIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
