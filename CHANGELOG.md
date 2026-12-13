@@ -4,6 +4,30 @@ Todas as mudanças relevantes do DeskGlass. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-13
+
+Fase 6: backup e restauração, polimento e testes de ponta a ponta.
+
+### Adicionado
+
+- Configurações → Geral → Backup: exportar todos os cards, temas, configurações e dados para um
+  arquivo `.deskglass` e importar de volta, neste ou em outro PC. O histórico da área de
+  transferência só entra se a opção for marcada.
+- Importar confere o arquivo inteiro antes de mudar qualquer coisa, converte backups de versões
+  antigas, pede confirmação e guarda uma cópia do que existia em `backups\` (as 5 mais recentes).
+  Avisos que venceram enquanto o backup estava guardado não disparam.
+- Testes de ponta a ponta no app de verdade (`npm run test:e2e`).
+- Atalhos rápidos: a lista explica por que um item solto ou digitado não entrou.
+
+### Corrigido
+
+- Em raros casos um card podia abrir invisível até o app ser reiniciado.
+- O ícone de um atalho volta quando o arquivo volta a existir (ex.: pendrive reconectado).
+
+### Segurança e privacidade
+
+- O executável instalado não aceita ser usado como Node avulso nem depuração do processo principal.
+
 ## [0.5.0] - 2026-12-13
 
 Fase 5: volume por aplicativo e atalhos do sistema.

@@ -117,3 +117,14 @@ Legenda: ✅ passou · ❌ falhou · ⏳ pendente (precisa de ação humana) · 
 | Z3  | Ligar o modo avião no Windows                 | O card mostra "Ligado"                                        | ⏳ (desligado ✅)                                                                        |                    |
 | Z4  | Negar a permissão de rádios                   | "O Windows não deu permissão" e link para a página            | ✅ recusa simulada                                                                       | 2026-12-13 · 0.5.0 |
 | Z5  | Encerrar o helper                             | Volume e atalhos voltam sozinhos                              | ✅                                                                                       | 2026-12-13 · 0.5.0 |
+
+## Backup e versão final (Fase 6)
+
+`npm run test:e2e` cobre sozinho: abertura, todos os widgets em todos os modelos, confirmação ao
+remover, queda do processo, `config.json` corrompido, backup ida e volta e rede só para o Open-Meteo.
+
+| #   | Teste                                            | Esperado                                                              | Resultado                                                    | Data / build       |
+| --- | ------------------------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------ |
+| B1  | Exportar e importar pelos diálogos do Windows    | O arquivo sugerido tem a data; importar pede confirmação e troca tudo | ✅ com os diálogos respondidos pelo teste; diálogos reais ⏳ | 2026-12-13 · 0.6.0 |
+| B2  | Importar num PC com outros monitores             | Todos os cards na área visível                                        | ✅ posições de um monitor inexistente (e2e)                  | 2026-12-13 · 0.6.0 |
+| B3  | Instalar a 0.6.0 por cima de uma versão anterior | Cards e dados continuam                                               | ⏳                                                           |                    |

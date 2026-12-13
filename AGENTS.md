@@ -59,13 +59,14 @@ npm run typecheck        # checagem de tipos (main + renderer)
 npm run lint             # ESLint
 npm run format           # Prettier (escreve)
 npm test                 # testes Vitest (lógica de negócio)
+npm run test:e2e         # compila e testa o app real, em e2e/ (pasta de dados temporária)
 npm run build:native     # helper .NET (native/) → resources/native/deskglass-helper.exe
 npm run build            # helper + app, para out/
 npm run dist             # gera o instalador NSIS em release/
 ```
 
 Antes de cada commit: `npm run typecheck`, `npm run lint` e `npm test` precisam passar.
-Antes de encerrar uma fase: também `npm run dist` e o checklist manual de `docs/testes-manuais.md`.
+Antes de encerrar uma fase: também `npm run test:e2e`, `npm run dist` e o checklist manual de `docs/testes-manuais.md`.
 
 ## Dados do usuário
 
@@ -82,6 +83,9 @@ Antes de encerrar uma fase: também `npm run dist` e o checklist manual de `docs
   JSON por linha no stdio (`{"id","method","params"}` → `{"id","result"}` ou `{"id","error"}`); cliente em
   `src/main/services/helper.ts`. Método novo = `Protocol.cs` + tipo no cliente. Sem rede.
   Leituras periódicas usam `LiveStateService` (principal) e `createLiveStore` (renderer).
+- Backup (`.deskglass`): `src/main/services/backupFile.ts` (formato, validação e migração) e
+  `backupService.ts` (fluxo). Domínio novo entra sozinho; domínio desconhecido ou versão mais nova é
+  recusado. `--user-data-dir` aponta para outra pasta de dados e não mexe no início com o Windows.
 - Avisos com hora marcada (lembretes, fim de timer) passam pelo `AlertScheduler` do principal
   (espera máxima de 60 s, reavalia ao retomar/desbloquear/mudar o relógio); o domínio informa os
   avisos pendentes (`alerts`) e registra o disparo (`fire`), gravado na hora.
