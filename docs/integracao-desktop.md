@@ -149,6 +149,21 @@ Com um processo por card seriam ~10 processos de renderização a mais (~40–60
 - Leituras de disco e rede só acontecem com um card de Disco e rede visível. Com os cards ocultos o
   helper fica aberto (~11 MB), parado.
 
+## Áudio e rádios (Fase 5)
+
+- **Volume** (Core Audio, `native/DeskGlass.Helper/Audio.cs`): as sessões são lidas em todas as
+  saídas ligadas e agrupadas por executável. Leitura a cada 1 s, só com um card de Volume visível.
+- **Saída de áudio**: o Windows não tem API pública para trocar a saída padrão. O helper usa
+  `IPolicyConfig`, não documentada, mas estável desde o Windows 7. Como a barra de tarefas, muda os
+  papéis de mídia e sistema e não toca no de comunicações (chamadas).
+- **Wi-Fi e Bluetooth**: `Windows.Devices.Radios`, API pública, sem administrador. O usuário pode
+  negar em Configurações → Privacidade → Rádios; o card explica e abre essa página.
+- **Modo avião**: sem API pública para trocar. O estado vem do registro
+  (`RadioManagement\SystemRadioState`, 1 = ligado) e o clique abre `ms-settings:network-airplanemode`.
+- **Arraste em controles**: enquanto um botão do mouse está pressionado sobre um
+  `[data-interactive]`, o card continua aceitando o mouse; ao soltar, decide pelo que está sob o
+  ponteiro.
+
 ## Resultados dos testes
 
 Ver `docs/testes-manuais.md`. O script `scripts/checar-desktop.ps1` automatiza parte das verificações
