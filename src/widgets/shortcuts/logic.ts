@@ -90,6 +90,20 @@ function cleanTarget(kind: Shortcut['kind'], target: string): string | null {
   return isAbsolutePath(path) ? path : null;
 }
 
+export type AddProblem = 'invalid' | 'duplicate' | 'full';
+
+/** Por que o item não pode entrar na lista; null se pode. */
+export function addProblem(
+  { items }: ShortcutsContent,
+  kind: Shortcut['kind'],
+  rawTarget: string,
+): AddProblem | null {
+  const target = cleanTarget(kind, rawTarget);
+  if (!target) return 'invalid';
+  if (items.some((i) => sameTarget(i, kind, target))) return 'duplicate';
+  return items.length >= MAX_SHORTCUTS ? 'full' : null;
+}
+
 export function applyShortcutsOp(
   content: ShortcutsContent,
   op: ShortcutsOp,
@@ -99,8 +113,7 @@ export function applyShortcutsOp(
   switch (op.type) {
     case 'add': {
       const target = cleanTarget(op.kind, op.target);
-      if (!target || items.length >= MAX_SHORTCUTS) return content;
-      if (items.some((i) => sameTarget(i, op.kind, target))) return content;
+      if (!target || addProblem(content, op.kind, op.target)) return content;
       const label = (op.label ?? '').trim();
       return { items: [...items, { id: ctx.newId(), kind: op.kind, target, label }] };
     }

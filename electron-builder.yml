@@ -17,6 +17,12 @@ asarUnpack:
   - '**/node_modules/koffi/build/**'
   # Ícones da bandeja e das janelas: o Windows precisa de um arquivo fora do asar.
   - resources/**
+# Travas do executável: não serve de Node avulso nem aceita depuração do processo principal.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
 win:
   target:
     - target: nsis

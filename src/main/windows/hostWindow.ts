@@ -61,6 +61,8 @@ export function createHostWindow(
     },
   });
 
+  // Cada janela de card registra um ouvinte no host: mais de 10 não é vazamento.
+  host.webContents.setMaxListeners(0);
   host.webContents.setWindowOpenHandler(({ frameName }) =>
     frameName.startsWith(CARD_FRAME_PREFIX)
       ? {

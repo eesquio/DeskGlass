@@ -72,6 +72,8 @@ export function shortcutIcon(path: string): Promise<string | null> {
   if (!icon) {
     icon = api.invoke('shortcuts:icon', path).catch(() => null);
     icons.set(path, icon);
+    // Sem ícone agora (arquivo sumido) não quer dizer sem ícone para sempre.
+    void icon.then((found) => found ?? icons.delete(path));
   }
   return icon;
 }
