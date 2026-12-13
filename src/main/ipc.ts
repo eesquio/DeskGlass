@@ -35,6 +35,8 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'audio:set-master': z.tuple([audioChange]),
   'audio:set-app': z.tuple([z.string().min(1).max(2048), audioChange]),
   'audio:set-device': z.tuple([z.string().min(1).max(300)]),
+  'radios:get': z.tuple([]),
+  'radios:set': z.tuple([z.enum(['wifi', 'bluetooth']), z.boolean()]),
   'windows:open-settings': z.tuple([z.enum(settingsPageNames)]),
   'data:get': z.tuple([z.string().min(1).max(40)]),
   // A operação é validada pelo schema do próprio domínio (WidgetDataService).

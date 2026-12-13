@@ -35,6 +35,8 @@ import { HelperClient } from './services/helper';
 import { SystemStatsService } from './services/systemStats';
 import { AudioCommands } from './services/audioService';
 import { LiveStateService } from './services/liveState';
+import { createSetRadio } from './services/radioService';
+import type { RadioState } from '@shared/radios';
 import { groupSessions, type AudioState, type RawAudioState } from '@shared/audio';
 import { SETTINGS_PAGES } from '@shared/settingsPages';
 import { createShortcutActions } from './services/shortcuts';
@@ -199,6 +201,17 @@ async function start(): Promise<void> {
   const syncAudio = () => audio.setActive(hasVisibleCard('volume'));
   syncAudio();
 
+  // Atalhos do sistema: o Wi-Fi e o Bluetooth também podem ser trocados fora do app.
+  const radios = new LiveStateService<RadioState>({
+    read: () => helper.request<RadioState>('radios.state'),
+    everyMs: 3000,
+    onUpdate: (next) => broadcast('radios:changed', next),
+    logger: console,
+  });
+  const setRadio = createSetRadio(helper, radios);
+  const syncRadios = () => radios.setActive(hasVisibleCard('systoggles'));
+  syncRadios();
+
   // Atalhos rápidos: o principal abre o alvo gravado nos dados (nunca um caminho da tela).
   const shortcutActions = createShortcutActions({
     getDoc: () => widgetData.get('shortcuts'),
@@ -241,6 +254,7 @@ async function start(): Promise<void> {
     syncWeather();
     syncSystemStats();
     syncAudio();
+    syncRadios();
     syncClipboard();
     alerts.reschedule();
     broadcast('state:changed', snapshot());
@@ -341,6 +355,8 @@ async function start(): Promise<void> {
       'audio:set-master': (_e, change) => audioCommands.setMaster(change),
       'audio:set-app': (_e, key, change) => audioCommands.setApp(key, change),
       'audio:set-device': (_e, id) => audioCommands.setDevice(id),
+      'radios:get': () => radios.get(),
+      'radios:set': (_e, kind, on) => setRadio(kind, on),
       'windows:open-settings': (_e, page) => shell.openExternal(SETTINGS_PAGES[page]),
       'data:get': (_e, domain) => widgetData.get(domain),
       'data:mutate': (_e, domain, op) => widgetData.mutate(domain, op),
@@ -429,6 +445,7 @@ async function start(): Promise<void> {
     weather.dispose();
     systemStats.dispose();
     audio.dispose();
+    radios.dispose();
     stopClipboard?.();
     helper.dispose();
     alerts.stop();

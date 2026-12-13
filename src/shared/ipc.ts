@@ -4,6 +4,7 @@ import type { CardPatch } from './cards';
 import type { PlaceResult } from './places';
 import type { AppSettings, CardInstance } from './config';
 import type { LiveState } from './live';
+import type { RadioKind, RadioResult, RadioState } from './radios';
 import type { SettingsPage } from './settingsPages';
 import type { SystemStats } from './systemStats';
 import type { WeatherEntries } from './weather';
@@ -58,6 +59,9 @@ export interface InvokeChannels {
   'audio:set-master': { args: [change: AudioChange]; result: AudioResult };
   'audio:set-app': { args: [key: string, change: AudioChange]; result: AudioResult };
   'audio:set-device': { args: [id: string]; result: AudioResult };
+  /** Wi-Fi, Bluetooth e modo avião. */
+  'radios:get': { args: []; result: LiveState<RadioState> };
+  'radios:set': { args: [kind: RadioKind, on: boolean]; result: RadioResult };
   /** Abre uma página das Configurações do Windows (lista fixa). */
   'windows:open-settings': { args: [page: SettingsPage]; result: void };
   /** Documento de conteúdo de um domínio (notas, tarefas...), ex.: `data/notes.json`. */
@@ -101,6 +105,8 @@ export interface EventChannels {
   'system:stats': [stats: SystemStats];
   /** O áudio mudou (só com um card de Volume visível). */
   'audio:changed': [state: LiveState<AudioState>];
+  /** Um rádio mudou (só com um card de Atalhos do sistema visível). */
+  'radios:changed': [state: LiveState<RadioState>];
   'data:changed': [domain: string, doc: unknown];
   /** Um aviso com som disparou: o host toca o sinal (só ele, mesmo com os cards ocultos). */
   'alert:sound': [];
@@ -137,6 +143,8 @@ export const INVOKE_CHANNELS = [
   'audio:set-master',
   'audio:set-app',
   'audio:set-device',
+  'radios:get',
+  'radios:set',
   'windows:open-settings',
   'data:get',
   'data:mutate',
@@ -165,6 +173,7 @@ export const EVENT_CHANNELS = [
   'weather:changed',
   'system:stats',
   'audio:changed',
+  'radios:changed',
   'data:changed',
   'alert:sound',
 ] as const satisfies readonly (keyof EventChannels)[];

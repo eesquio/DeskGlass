@@ -12,6 +12,9 @@ import { VolumeSlider } from './VolumeSlider';
 import '@ui/cardControls.css';
 import './volume.css';
 
+/** A mensagem de erro some sozinha. */
+const NOTE_MS = 10_000;
+
 const app = (name: string, volume: number, change: Partial<AudioApp> = {}): AudioApp => ({
   key: name,
   name,
@@ -122,10 +125,16 @@ function Output(props: { audio: AudioState; onPick(id: string): void }) {
 }
 
 export function VolumeCard({ config, layout }: CardProps<VolumeConfig>) {
-  const { preview } = useCardContext();
+  const { win, preview } = useCardContext();
   const live = useAudio();
   const { status, value: audio } = preview ? SAMPLE : live;
   const [failed, setFailed] = useState<'volume' | 'device' | null>(null);
+
+  useEffect(() => {
+    if (!failed) return;
+    const timer = win.setTimeout(() => setFailed(null), NOTE_MS);
+    return () => win.clearTimeout(timer);
+  }, [failed, win]);
 
   if (!audio) {
     return (
