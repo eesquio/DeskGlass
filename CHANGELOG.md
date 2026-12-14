@@ -4,6 +4,17 @@ Todas as mudanças relevantes do DeskGlass. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.0] - 2026-12-14
+
+Temperatura e uso do PC.
+
+### Adicionado
+
+- Widget CPU, GPU e memória: temperatura e uso (%) da CPU e da GPU, e quanto da memória RAM está em
+  uso, a cada 2 segundos. Cada um dos cinco itens pode ser ligado ou desligado no card.
+- A leitura não pede administrador nem instala driver. A temperatura da CPU só aparece em PCs ASUS,
+  que já trazem o driver da fabricante; nos outros o card mostra "—".
+
 ## [0.7.0] - 2026-12-13
 
 Atalhos rápidos mais diretos.

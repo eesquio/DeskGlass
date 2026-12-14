@@ -27,6 +27,7 @@ public static class Protocol
                 "ping" => Respond(id, w => { w.WriteStartObject(); w.WriteString("version", Version); w.WriteEndObject(); }),
                 "drives.list" => Respond(id, SystemInfo.WriteDrives),
                 "net.sample" => Respond(id, SystemInfo.WriteNetSample),
+                "hardware.sample" => Respond(id, Hardware.WriteSample),
                 "audio.state" => Respond(id, Audio.WriteState),
                 "audio.setMaster" => Run(id, p, Audio.SetMaster),
                 "audio.setApp" => Run(id, p, Audio.SetApp),

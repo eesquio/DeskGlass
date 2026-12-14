@@ -1,0 +1,68 @@
+/* CPU, GPU e memória: uma linha por item, com a barra de uso embaixo. */
+.hw {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 0.5em;
+  padding: 0.75em 0.85em;
+  font-size: calc(var(--dg-font-scale, 1) * 13px);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.hw.is-stale .hw-row {
+  opacity: 0.55;
+}
+
+.hw-empty {
+  margin: auto;
+  color: var(--dg-muted);
+  text-align: center;
+}
+
+.hw-stale {
+  color: var(--dg-muted);
+  font-size: 0.85em;
+}
+
+.hw-row__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  white-space: nowrap;
+}
+
+.hw-row__name {
+  flex: 1 0 auto;
+  font-weight: 600;
+}
+
+/* Num card estreito, quem encolhe é o texto do meio: nome e uso continuam inteiros. */
+.hw-row__info {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Largura fixa: a temperatura não anda para os lados quando o uso vai de 9% a 10%. */
+.hw-row__usage {
+  flex: none;
+  min-width: 2.9em;
+  font-weight: 600;
+  text-align: right;
+}
+
+.hw-bar {
+  height: 0.45em;
+  margin-top: 0.3em;
+  border-radius: 999px;
+  background: var(--dg-line);
+  overflow: hidden;
+}
+
+.hw-bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dg-accent);
+}

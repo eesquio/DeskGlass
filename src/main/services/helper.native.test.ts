@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { RawHardwareSample } from '@shared/hardware';
 import { HelperClient } from './helper';
 
 /** Integração com o helper compilado (npm run build:native); pulado se ele ainda não existe. */
@@ -17,6 +18,23 @@ describe.skipIf(!existsSync(executable))('helper nativo real', () => {
       expect(sample.at).toBeGreaterThan(0);
       expect(sample.interfaces.length).toBeGreaterThan(0);
       expect(client.status()).toBe('running');
+    } finally {
+      client.dispose();
+    }
+  });
+
+  it('lê CPU, GPU e memória; temperatura ausente vem null', async () => {
+    const client = new HelperClient({ executable });
+    try {
+      const { at, cpu, gpu, memory } = await client.request<RawHardwareSample>('hardware.sample');
+      expect(at).toBeGreaterThan(0);
+      expect(cpu.total).toBeGreaterThan(cpu.idle);
+      expect(memory.availableBytes).toBeGreaterThan(0);
+      expect(memory.totalBytes).toBeGreaterThan(memory.availableBytes);
+      if (gpu) expect(gpu.engines.length).toBeGreaterThan(0);
+      for (const t of [cpu.temperature, gpu?.temperature ?? null]) {
+        if (t !== null) expect(t > 0 && t <= 125).toBe(true);
+      }
     } finally {
       client.dispose();
     }

@@ -4,6 +4,7 @@ import type { AudioChange, AudioResult, AudioState } from './audio';
 import type { CardPatch } from './cards';
 import type { PlaceResult } from './places';
 import type { AppSettings, CardInstance } from './config';
+import type { HardwareState } from './hardware';
 import type { LiveState } from './live';
 import type { RadioKind, RadioResult, RadioState } from './radios';
 import type { SettingsPage } from './settingsPages';
@@ -55,6 +56,8 @@ export interface InvokeChannels {
   'weather:get': { args: []; result: WeatherEntries };
   /** Última leitura de disco e rede (helper nativo). */
   'system:get': { args: []; result: SystemStats };
+  /** Uso e temperatura de CPU e GPU, e memória em uso. */
+  'hardware:get': { args: []; result: LiveState<HardwareState> };
   /** Saídas, volume geral e programas com áudio. */
   'audio:get': { args: []; result: LiveState<AudioState> };
   'audio:set-master': { args: [change: AudioChange]; result: AudioResult };
@@ -127,6 +130,8 @@ export interface EventChannels {
   'weather:changed': [entries: WeatherEntries];
   /** Nova leitura de disco e rede (a cada segundo, só com um card de Disco e rede visível). */
   'system:stats': [stats: SystemStats];
+  /** Nova leitura de CPU, GPU e memória (só com um card delas visível). */
+  'hardware:changed': [state: LiveState<HardwareState>];
   /** O áudio mudou (só com um card de Volume visível). */
   'audio:changed': [state: LiveState<AudioState>];
   /** Um rádio mudou (só com um card de Atalhos do sistema visível). */
@@ -163,6 +168,7 @@ export const INVOKE_CHANNELS = [
   'places:search',
   'weather:get',
   'system:get',
+  'hardware:get',
   'audio:get',
   'audio:set-master',
   'audio:set-app',
@@ -203,6 +209,7 @@ export const EVENT_CHANNELS = [
   'card:incoming-drag',
   'weather:changed',
   'system:stats',
+  'hardware:changed',
   'audio:changed',
   'radios:changed',
   'data:changed',
