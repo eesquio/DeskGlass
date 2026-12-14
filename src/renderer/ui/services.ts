@@ -5,6 +5,7 @@ import {
   type WeatherEntry,
   type WeatherLocation,
 } from '@shared/weather';
+import type { NewShortcut, ShortcutProblem } from '@shared/ipc';
 import type { PlaceResult } from '@shared/places';
 import type { SettingsPage } from '@shared/settingsPages';
 
@@ -60,6 +61,10 @@ export function useWeather(location: WeatherLocation | null): WeatherEntry | nul
 // ---------- Atalhos rápidos ----------
 
 /** Abre um atalho gravado no card (o principal busca o alvo nos dados). */
+export function addShortcuts(cardId: string, targets: NewShortcut[]): Promise<ShortcutProblem[]> {
+  return api.invoke('shortcuts:add', cardId, targets);
+}
+
 export function openShortcut(cardId: string, itemId: string) {
   return api.invoke('shortcuts:open', cardId, itemId);
 }

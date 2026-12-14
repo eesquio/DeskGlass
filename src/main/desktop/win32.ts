@@ -118,6 +118,14 @@ export function writeMemory(address: bigint, data: Buffer): void {
   WriteMemory(address, data, data.length);
 }
 
+const GetAsyncKeyState = guard(user32.func('int16_t __stdcall GetAsyncKeyState(int key)'));
+
+/** Algum botão do mouse está pressionado agora (em qualquer janela)? */
+export function mouseButtonDown(): boolean {
+  // 1 = esquerdo, 2 = direito (físicos: quem inverte os botões arrasta com o outro).
+  return [1, 2].some((key) => (asNumber(GetAsyncKeyState(key)) & 0x8000) !== 0);
+}
+
 // ---------- Composição (desfoque atrás da janela) ----------
 // SetWindowCompositionAttribute não é documentada, mas é estável desde o Windows 10 e usada por
 // vários utilitários (TranslucentTB, Rainmeter). Sem ela não há como desfocar o que está atrás.

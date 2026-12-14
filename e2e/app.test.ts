@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import koffi from 'koffi';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -208,6 +208,51 @@ describe('dados', () => {
         ),
     );
     expect(offscreen).toEqual([]);
+  });
+
+  it('atalho: funciona sem o original e vai junto no backup', async () => {
+    const id = await addCard('shortcuts');
+    const original = join(dataDir, 'Bloco de Notas.lnk');
+    await app.electron.evaluate(({ shell }, path) => {
+      shell.writeShortcutLink(path, { target: 'C:\\Windows\\System32\\notepad.exe' });
+      // Só registra o que seria aberto.
+      const opened: string[] = [];
+      (globalThis as { e2eOpened?: string[] }).e2eOpened = opened;
+      Object.assign(shell, {
+        openPath: async (file: string) => {
+          opened.push(file);
+          return '';
+        },
+      });
+    }, original);
+    const add = () =>
+      app.settings.evaluate(
+        ([i, target]) => window.deskglass.invoke('shortcuts:add', i, [{ kind: 'path', target }]),
+        [id, original] as const,
+      );
+    expect(await add()).toEqual([]);
+    expect(await add()).toEqual(['duplicate']);
+    const card = await app.card(id);
+    await card.waitFor('img.sc-icon');
+
+    const file = join(dataDir, 'com-atalho.deskglass');
+    await answerDialogs(app, { confirm: true, file });
+    await app.settings.evaluate(() => window.deskglass.invoke('backup:export', false));
+    await rm(original);
+    await removeCard(id);
+    await app.settings.evaluate(() => window.deskglass.invoke('backup:import'));
+    await rm(join(dataDir, 'shortcut-cache'), { recursive: true });
+
+    await (await app.card(id)).waitFor('button.sc-item:not(.is-missing)');
+    await (await app.card(id)).run("document.querySelector('button.sc-item').click()");
+    const opened = await waitFor('atalho aberto', async () => {
+      const list = await app.electron.evaluate(
+        () => (globalThis as { e2eOpened?: string[] }).e2eOpened ?? [],
+      );
+      return list[0];
+    });
+    expect(opened).toMatch(/shortcut-cache\\[0-9a-f]{32}\.lnk$/);
+    expect((await readFile(opened)).length).toBeGreaterThan(0);
   });
 
   it('arquivo que não é backup: avisa e não muda nada', async () => {

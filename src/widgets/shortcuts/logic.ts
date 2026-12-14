@@ -10,12 +10,30 @@ export const MAX_SHORTCUTS = 60;
 const MAX_TARGET = 2048;
 const MAX_LABEL = 60;
 
+/** Arquivos que só apontam para outra coisa: o card guarda uma cópia deles. */
+const COPYABLE = ['.lnk', '.url', '.appref-ms'] as const;
+/** Atalhos têm 1 a 4 KB; acima disto o card só aponta para o original. */
+export const MAX_COPY_BYTES = 64 * 1024;
+
+const copySchema = z.object({
+  ext: z.enum(COPYABLE),
+  data: z.base64().max(Math.ceil(MAX_COPY_BYTES / 3) * 4),
+});
+/** Conteúdo do arquivo de atalho, em base64: funciona mesmo se o original for apagado. */
+export type ShortcutCopy = z.infer<typeof copySchema>;
+
+/** Extensão do arquivo de atalho que merece cópia própria; null para o resto. */
+export function copyableExtension(path: string): ShortcutCopy['ext'] | null {
+  return COPYABLE.find((ext) => path.toLowerCase().endsWith(ext)) ?? null;
+}
+
 const itemSchema = z.object({
   id: z.string().min(1).max(64),
   kind: z.enum(['path', 'url']),
   target: z.string().min(1).max(MAX_TARGET),
   /** Nome escolhido; vazio = nome padrão (nome do arquivo, da pasta ou do site). */
   label: z.string().max(MAX_LABEL),
+  copy: copySchema.optional(),
 });
 export type Shortcut = z.infer<typeof itemSchema>;
 
@@ -29,7 +47,10 @@ export const shortcutsOpSchema = z.discriminatedUnion('type', [
     kind: z.enum(['path', 'url']),
     target: z.string().max(MAX_TARGET),
     label: z.string().max(MAX_LABEL).optional(),
+    copy: copySchema.optional(),
   }),
+  /** Guarda a cópia de um item que ainda não a tem. */
+  z.object({ type: z.literal('attach'), id: idSchema, copy: copySchema }),
   z.object({ type: z.literal('rename'), id: idSchema, label: z.string().max(MAX_LABEL) }),
   z.object({ type: z.literal('remove'), id: idSchema }),
   z.object({ type: z.literal('move'), id: idSchema, to: z.number().int().min(0) }),
@@ -115,8 +136,12 @@ export function applyShortcutsOp(
       const target = cleanTarget(op.kind, op.target);
       if (!target || addProblem(content, op.kind, op.target)) return content;
       const label = (op.label ?? '').trim();
-      return { items: [...items, { id: ctx.newId(), kind: op.kind, target, label }] };
+      const copy = op.kind === 'path' && op.copy ? { copy: op.copy } : {};
+      return { items: [...items, { id: ctx.newId(), kind: op.kind, target, label, ...copy }] };
     }
+    case 'attach':
+      if (!items.some((i) => i.id === op.id && i.kind === 'path' && !i.copy)) return content;
+      return { items: items.map((i) => (i.id === op.id ? { ...i, copy: op.copy } : i)) };
     case 'rename': {
       const label = op.label.trim();
       const target = items.find((i) => i.id === op.id);

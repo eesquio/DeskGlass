@@ -33,6 +33,7 @@ public static class Protocol
                 "audio.setDevice" => Run(id, p, Audio.SetDevice),
                 "radios.state" => Respond(id, Radios.WriteState),
                 "radios.set" => Run(id, p, Radios.Set),
+                "icon.get" => GetIcon(id, p),
                 _ => Error(id, "unknown-method", $"Método desconhecido: {method}"),
             };
         }
@@ -56,6 +57,19 @@ public static class Protocol
         if (p.ValueKind != JsonValueKind.Object) return Error(id, "bad-request", "Faltam os parâmetros");
         action(p);
         return Respond(id, w => w.WriteNullValue());
+    }
+
+    private static string GetIcon(long? id, JsonElement p)
+    {
+        if (p.ValueKind != JsonValueKind.Object) return Error(id, "bad-request", "Faltam os parâmetros");
+        var (size, data) = Icons.Get(p);
+        return Respond(id, w =>
+        {
+            w.WriteStartObject();
+            w.WriteNumber("size", size);
+            w.WriteBase64String("data", data);
+            w.WriteEndObject();
+        });
     }
 
     private static string Respond(long? id, Action<Utf8JsonWriter> writeResult)

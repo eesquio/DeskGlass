@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { resolveAppearance, type CustomTheme } from '@shared/appearance';
 import type { CardInstance } from '@shared/config';
 import { getManifest } from '@widgets/manifests';
@@ -9,6 +9,9 @@ import { useWindowSize } from '@ui/useWindowSize';
 import { WidgetView } from '@ui/WidgetView';
 
 const api = window.deskglass;
+
+/** Intervalo mínimo entre avisos de "o ponteiro está numa área que aceita arquivos". */
+const PROBE_MS = 100;
 
 /** Fora do modo de edição o card deixa o clique passar, exceto sobre `[data-interactive]`. */
 function useInteractiveTracking(cardId: string, enabled: boolean): void {
@@ -27,7 +30,14 @@ function useInteractiveTracking(cardId: string, enabled: boolean): void {
     // Botão pressionado num controle (arrastando o volume): se o card largasse o mouse agora, o
     // controle nunca receberia o "soltar". Espera o botão subir.
     const dragging = (e: MouseEvent) => current && e.buttons !== 0;
+    let lastProbe = 0;
     const onMove = (e: MouseEvent) => {
+      // O Windows repassa o movimento sem dizer se há botão pressionado: quem confere é o principal.
+      const target = e.target as Element | null;
+      if (e.timeStamp - lastProbe >= PROBE_MS && target?.closest?.('[data-dropzone]')) {
+        lastProbe = e.timeStamp;
+        api.send('card:drop-probe', cardId);
+      }
       if (!dragging(e)) check(e.target as Element | null);
     };
     // Durante um arraste o alvo do evento é sempre o controle: olha o que há sob o ponteiro (nada,
@@ -36,10 +46,14 @@ function useInteractiveTracking(cardId: string, enabled: boolean): void {
     const onLeave = (e: MouseEvent) => {
       if (!dragging(e)) update(false);
     };
+    const offLeft = api.on('card:pointer-left', (id) => {
+      if (id === cardId) current = false;
+    });
     doc.addEventListener('mousemove', onMove);
     doc.addEventListener('mouseup', onUp);
     doc.documentElement.addEventListener('mouseleave', onLeave);
     return () => {
+      offLeft();
       doc.removeEventListener('mousemove', onMove);
       doc.removeEventListener('mouseup', onUp);
       doc.documentElement.removeEventListener('mouseleave', onLeave);
@@ -139,7 +153,19 @@ export function CardFrame({ card, themes, editMode }: CardFrameProps) {
 
   useInteractiveTracking(card.id, !editMode);
 
-  const classes = ['dg-card', editMode && 'is-editing', card.locked && 'is-locked']
+  // Arraste vindo de fora no modo de edição: a superfície para de mover o card e aceita o item.
+  const [receiving, setReceiving] = useState(false);
+  useEffect(
+    () => api.on('card:incoming-drag', (id, on) => id === card.id && setReceiving(on)),
+    [card.id],
+  );
+
+  const classes = [
+    'dg-card',
+    editMode && 'is-editing',
+    receiving && 'is-receiving',
+    card.locked && 'is-locked',
+  ]
     .filter(Boolean)
     .join(' ');
 

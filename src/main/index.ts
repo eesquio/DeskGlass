@@ -34,6 +34,7 @@ import { WeatherService, createWeatherCache } from './services/weatherService';
 import { HelperClient } from './services/helper';
 import { SystemStatsService } from './services/systemStats';
 import { createBackupActions } from './app/backup';
+import { createShortcutFiles } from './app/shortcutFiles';
 import { AudioCommands } from './services/audioService';
 import { LiveStateService } from './services/liveState';
 import { createSetRadio } from './services/radioService';
@@ -81,7 +82,10 @@ async function start(): Promise<void> {
   const repo = createConfigRepository(dataDir);
   const state = new AppState(repo, await repo.load());
   const displays = new DisplayService();
-  const cards = new CardManager(state, displays);
+  const cards = new CardManager(state, displays, {
+    pointerLeft: (id) => broadcast('card:pointer-left', id),
+    incomingDrag: (id, on) => broadcast('card:incoming-drag', id, on),
+  });
   let shortcutRegistered = true;
 
   const snapshot = (): AppSnapshot => ({
@@ -225,8 +229,14 @@ async function start(): Promise<void> {
       ),
     openPath: (path) => shell.openPath(path),
     openExternal: (url) => shell.openExternal(url),
-    fileIcon: async (path) => (await app.getFileIcon(path, { size: 'large' })).toDataURL(),
+    ...createShortcutFiles(dataDir, helper),
+    mutate: (cardId, op) => void widgetData.mutate('shortcuts', { cardId, op }),
   });
+  const adoptShortcutCopies = () =>
+    shortcutActions
+      .adoptCopies()
+      .catch((error: unknown) => console.warn('Cópia dos atalhos não guardada', error));
+  void adoptShortcutCopies();
 
   // Histórico da área de transferência: observa só enquanto existir um card de histórico.
   let stopClipboard: (() => void) | null = null;
@@ -380,6 +390,7 @@ async function start(): Promise<void> {
       'data:mutate': (_e, domain, op) => widgetData.mutate(domain, op),
       'clipboard:write-text': (_e, text) => clipboard.writeText(text),
       'clipboard:read-text': () => clipboard.readText(),
+      'shortcuts:add': (_e, cardId, targets) => shortcutActions.add(cardId, targets),
       'shortcuts:open': (_e, cardId, itemId) => shortcutActions.open(cardId, itemId),
       'shortcuts:icon': (_e, path) => shortcutActions.icon(path),
       'shortcuts:exists': (_e, paths) => shortcutActions.exists(paths),
@@ -404,6 +415,7 @@ async function start(): Promise<void> {
     {
       'card:ready': (_e, id) => cards.markReady(id),
       'card:interactive': (_e, id, on) => cards.setInteractive(id, on),
+      'card:drop-probe': (_e, id) => cards.probeDrop(id),
       'card:resize': (_e, id, phase, dx, dy) => cards.resize(id, phase, dx, dy),
     },
     isTrusted,

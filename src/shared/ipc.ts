@@ -71,6 +71,8 @@ export interface InvokeChannels {
   'data:mutate': { args: [domain: string, op: unknown]; result: unknown };
   'clipboard:write-text': { args: [text: string]; result: void };
   'clipboard:read-text': { args: []; result: string };
+  /** Acrescenta itens ao card (atalhos ganham cópia própria); devolve por que algum não entrou. */
+  'shortcuts:add': { args: [cardId: string, targets: NewShortcut[]]; result: ShortcutProblem[] };
   /** Abre o atalho gravado no card (o principal busca o alvo nos dados). */
   'shortcuts:open': { args: [cardId: string, itemId: string]; result: ShortcutOpenResult };
   /** Ícone do Windows para o caminho (data URL), ou null. */
@@ -89,6 +91,15 @@ export interface InvokeChannels {
   'backup:import': { args: []; result: BackupResult };
 }
 
+export interface NewShortcut {
+  kind: 'path' | 'url';
+  target: string;
+  label?: string | undefined;
+}
+
+/** Já está na lista, não é um alvo aceito ou a lista está cheia. */
+export type ShortcutProblem = 'duplicate' | 'invalid' | 'full';
+
 /** Resultado de abrir um atalho (o alvo sumiu ou o Windows não conseguiu abrir). */
 export type ShortcutOpenResult = { ok: true } | { ok: false; reason: 'not-found' | 'failed' };
 
@@ -96,6 +107,8 @@ export type ShortcutOpenResult = { ok: true } | { ok: false; reason: 'not-found'
 export interface SendChannels {
   'card:ready': [id: string];
   'card:interactive': [id: string, on: boolean];
+  /** O ponteiro está sobre uma área `data-dropzone` (pode ser um arraste de fora). */
+  'card:drop-probe': [id: string];
   'card:resize': [id: string, phase: 'start' | 'move' | 'end', dx: number, dy: number];
 }
 
@@ -107,6 +120,10 @@ export interface EventChannels {
   'settings:select-card': [id: string];
   /** A janela do card terminou de carregar (só o host recebe). */
   'card:loaded': [id: string];
+  /** O ponteiro saiu do card sem a página perceber. */
+  'card:pointer-left': [id: string];
+  /** Modo de edição: um arraste de fora entrou no card (ou terminou). */
+  'card:incoming-drag': [id: string, on: boolean];
   'weather:changed': [entries: WeatherEntries];
   /** Nova leitura de disco e rede (a cada segundo, só com um card de Disco e rede visível). */
   'system:stats': [stats: SystemStats];
@@ -157,6 +174,7 @@ export const INVOKE_CHANNELS = [
   'data:mutate',
   'clipboard:write-text',
   'clipboard:read-text',
+  'shortcuts:add',
   'shortcuts:open',
   'shortcuts:icon',
   'shortcuts:exists',
@@ -172,6 +190,7 @@ export const INVOKE_CHANNELS = [
 export const SEND_CHANNELS = [
   'card:ready',
   'card:interactive',
+  'card:drop-probe',
   'card:resize',
 ] as const satisfies readonly (keyof SendChannels)[];
 
@@ -180,6 +199,8 @@ export const EVENT_CHANNELS = [
   'clock:refresh',
   'settings:select-card',
   'card:loaded',
+  'card:pointer-left',
+  'card:incoming-drag',
   'weather:changed',
   'system:stats',
   'audio:changed',

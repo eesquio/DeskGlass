@@ -1,6 +1,30 @@
 import type { DragEvent } from 'react';
-import { pathForFile } from '@ui/services';
-import { normalizeUrl } from './logic';
+import { addShortcuts, pathForFile } from '@ui/services';
+import { MAX_SHORTCUTS, normalizeUrl, type AddProblem } from './logic';
+
+const PROBLEMS: Record<AddProblem, string> = {
+  duplicate: 'Já está na lista.',
+  invalid: 'Só entram arquivos, pastas, programas e links de sites.',
+  full: `A lista está cheia (${MAX_SHORTCUTS} atalhos).`,
+};
+
+/** Acrescenta os itens e devolve, em texto, o que ficou de fora (null se tudo entrou). */
+export async function addTargets(
+  cardId: string,
+  targets: DroppedTarget[],
+  label?: string,
+): Promise<string | null> {
+  if (targets.length === 0) return PROBLEMS.invalid;
+  try {
+    const problems = await addShortcuts(
+      cardId,
+      targets.map((t) => ({ ...t, label })),
+    );
+    return problems.map((p) => PROBLEMS[p]).join(' ') || null;
+  } catch {
+    return 'Não foi possível adicionar.';
+  }
+}
 
 export type DroppedTarget = { kind: 'path' | 'url'; target: string };
 

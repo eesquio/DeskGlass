@@ -43,6 +43,18 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'data:mutate': z.tuple([z.string().min(1).max(40), z.unknown()]),
   'clipboard:write-text': z.tuple([z.string().max(1_000_000)]),
   'clipboard:read-text': z.tuple([]),
+  'shortcuts:add': z.tuple([
+    cardId,
+    z
+      .array(
+        z.object({
+          kind: z.enum(['path', 'url']),
+          target: z.string().max(2048),
+          label: z.string().max(60).optional(),
+        }),
+      )
+      .max(200),
+  ]),
   'shortcuts:open': z.tuple([cardId, z.string().min(1).max(64)]),
   'shortcuts:icon': z.tuple([z.string().min(1).max(2048)]),
   'shortcuts:exists': z.tuple([z.array(z.string().max(2048)).max(60)]),
@@ -67,6 +79,7 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
 const sendSchemas: { [K in keyof SendChannels]: z.ZodType<SendChannels[K]> } = {
   'card:ready': z.tuple([cardId]),
   'card:interactive': z.tuple([cardId, z.boolean()]),
+  'card:drop-probe': z.tuple([cardId]),
   'card:resize': z.tuple([
     cardId,
     z.enum(['start', 'move', 'end']),

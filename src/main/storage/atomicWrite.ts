@@ -29,7 +29,7 @@ function isRetryable(err: unknown): boolean {
  */
 export async function atomicWriteFile(
   filePath: string,
-  content: string,
+  content: string | Uint8Array,
   options: AtomicWriteOptions = {},
 ): Promise<void> {
   const rename = options.rename ?? fsRename;
@@ -42,7 +42,7 @@ export async function atomicWriteFile(
   try {
     const handle = await open(tmp, 'w');
     try {
-      await handle.writeFile(content, 'utf8');
+      await handle.writeFile(content);
       await handle.sync();
     } finally {
       await handle.close();
