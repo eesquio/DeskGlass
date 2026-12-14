@@ -36,8 +36,10 @@ import { SystemStatsService } from './services/systemStats';
 import { createBackupActions } from './app/backup';
 import { createShortcutFiles } from './app/shortcutFiles';
 import { AudioCommands } from './services/audioService';
+import { createHardwareReader, HARDWARE_EVERY_MS } from './services/hardwareReader';
 import { LiveStateService } from './services/liveState';
 import { createSetRadio } from './services/radioService';
+import type { HardwareState } from '@shared/hardware';
 import type { RadioState } from '@shared/radios';
 import { groupSessions, type AudioState, type RawAudioState } from '@shared/audio';
 import { SETTINGS_PAGES } from '@shared/settingsPages';
@@ -169,7 +171,7 @@ async function start(): Promise<void> {
   };
   syncWeather();
 
-  // Helper nativo (disco e rede, volume e rádios): iniciado no primeiro pedido.
+  // Helper nativo (disco e rede, CPU/GPU/memória, volume e rádios): iniciado no primeiro pedido.
   const helper = new HelperClient({
     executable: join(app.getAppPath(), 'resources', 'native', 'deskglass-helper.exe').replace(
       'app.asar',
@@ -207,6 +209,16 @@ async function start(): Promise<void> {
     state.settings.cardsVisible && state.cards.some((c) => c.widgetType === type);
   const syncAudio = () => audio.setActive(hasVisibleCard('volume'));
   syncAudio();
+
+  // CPU, GPU e memória.
+  const hardware = new LiveStateService<HardwareState>({
+    read: createHardwareReader(helper),
+    everyMs: HARDWARE_EVERY_MS,
+    onUpdate: (next) => broadcast('hardware:changed', next),
+    logger: console,
+  });
+  const syncHardware = () => hardware.setActive(hasVisibleCard('hardware'));
+  syncHardware();
 
   // Atalhos do sistema: o Wi-Fi e o Bluetooth também podem ser trocados fora do app.
   const radios = new LiveStateService<RadioState>({
@@ -267,6 +279,7 @@ async function start(): Promise<void> {
     syncWeather();
     syncSystemStats();
     syncAudio();
+    syncHardware();
     syncRadios();
     syncClipboard();
     alerts.reschedule();
@@ -379,6 +392,7 @@ async function start(): Promise<void> {
       'places:search': (_e, query) => searchPlaces(net.fetch, query),
       'weather:get': () => weather.entries(),
       'system:get': () => systemStats.get(),
+      'hardware:get': () => hardware.get(),
       'audio:get': () => audio.get(),
       'audio:set-master': (_e, change) => audioCommands.setMaster(change),
       'audio:set-app': (_e, key, change) => audioCommands.setApp(key, change),
@@ -477,6 +491,7 @@ async function start(): Promise<void> {
     weather.dispose();
     systemStats.dispose();
     audio.dispose();
+    hardware.dispose();
     radios.dispose();
     stopClipboard?.();
     helper.dispose();

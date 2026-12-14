@@ -20,7 +20,7 @@ guarda todos os dados localmente, com segurança contra perda. É distribuído c
 - Baixo consumo ocioso (meta: ~250 MB de RAM no total e CPU próxima de 0%).
 - Widgets isolados e registrados automaticamente; adicionar um widget não mexe no núcleo.
 
-**Fora do escopo**: monitor de CPU/GPU/RAM, cotações, frase do dia, fotos, player de música,
+**Fora do escopo**: cotações, frase do dia, fotos, player de música,
 notícias/RSS, status de servidores, modo foco, contador de hábitos. Atualização automática
 fica para depois (estrutura preparada).
 
@@ -152,3 +152,8 @@ Pré-visualização dos modelos na configuração usa o próprio componente `Car
 - TypeScript 6.0 (o typescript-eslint ainda não suporta o 7.x).
 - Assinatura de código do instalador: decidido na Fase 6 — sem assinatura por enquanto (exige
   certificado pago); o README explica como ligar.
+- CPU, GPU e memória (0.8.0): estava fora do escopo e entrou a pedido, em versão simples. Uso e
+  temperatura da GPU vêm do núcleo gráfico do Windows (D3DKMT, qualquer fabricante). A temperatura
+  da CPU vem do driver que os PCs ASUS já trazem (`ATKACPI`, só consulta). Descartados: driver de
+  kernel próprio ou de terceiros (exige administrador) e a zona térmica do Windows (fixa em 28 °C
+  no PC de teste; um número errado é pior que "—").

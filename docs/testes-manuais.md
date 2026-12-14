@@ -130,3 +130,17 @@ remover, queda do processo, `config.json` corrompido, backup ida e volta e rede 
 | B1  | Exportar e importar pelos diálogos do Windows    | O arquivo sugerido tem a data; importar pede confirmação e troca tudo | ✅ com os diálogos respondidos pelo teste; diálogos reais ⏳ | 2026-12-13 · 0.6.0 |
 | B2  | Importar num PC com outros monitores             | Todos os cards na área visível                                        | ✅ posições de um monitor inexistente (e2e)                  | 2026-12-13 · 0.6.0 |
 | B3  | Instalar a 0.6.0 por cima de uma versão anterior | Cards e dados continuam                                               | ⏳                                                           |                    |
+
+## CPU, GPU e memória (0.8.0)
+
+Feitos num notebook ASUS com i9-14900HX e RTX 4090 Laptop.
+
+| #   | Teste                                                                     | Esperado                                                            | Resultado                            | Data / build       |
+| --- | ------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------ | ------------------ |
+| M1  | Uso da CPU com 0, 16 e 32 threads ocupadas                                | Igual ao contador do Windows                                        | ✅ 55,5% × 55,4%; 100% × 100%        | 2026-12-14 · 0.8.0 |
+| M2  | Uso e temperatura da GPU com uma cena 3D                                  | Iguais ao contador do Windows e ao `nvidia-smi`                     | ✅ 13,2% × 13,4%; 46,7 °C × 46,77 °C | 2026-12-14 · 0.8.0 |
+| M3  | Temperatura da CPU em repouso e com 1 thread em turbo                     | Sobe com a carga e desce depois                                     | ✅ 54 → 66 → 55 °C                   | 2026-12-14 · 0.8.0 |
+| M4  | Ocultar os cards                                                          | As leituras param                                                   | ✅                                   | 2026-12-14 · 0.8.0 |
+| M5  | Encerrar o helper                                                         | O card avisa e volta sozinho                                        | ✅                                   | 2026-12-14 · 0.8.0 |
+| M6  | PC que não é ASUS                                                         | Temperatura da CPU "—", com explicação nas opções; o resto funciona | ⏳                                   |                    |
+| M7  | Notebook na bateria, sem monitor externo, com a placa dedicada em repouso | As leituras não mantêm a placa acordada                             | ⏳                                   |                    |

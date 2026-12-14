@@ -1,7 +1,7 @@
 {
   "name": "deskglass",
   "productName": "DeskGlass",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Widgets em cards de vidro para a área de trabalho do Windows 11",
   "main": "out/main/index.js",
   "author": "DeskGlass",

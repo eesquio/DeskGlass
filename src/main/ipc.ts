@@ -31,6 +31,7 @@ const invokeSchemas: { [K in keyof InvokeChannels]: z.ZodType<InvokeChannels[K][
   'places:search': z.tuple([placeQuerySchema]),
   'weather:get': z.tuple([]),
   'system:get': z.tuple([]),
+  'hardware:get': z.tuple([]),
   'audio:get': z.tuple([]),
   'audio:set-master': z.tuple([audioChange]),
   'audio:set-app': z.tuple([z.string().min(1).max(2048), audioChange]),
