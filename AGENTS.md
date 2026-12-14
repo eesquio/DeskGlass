@@ -28,7 +28,8 @@ Regras:
 2. **Widgets nunca usam `window`/`document` globais.** Use `useCardContext()` (`win`, `doc`): os cards são
    desenhados pelo host oculto dentro de janelas filhas. Para a hora atual use `useNow(unidade)` (`@ui/useNow`).
    Elementos clicáveis de um widget levam `data-interactive`: fora do modo de edição o card deixa o
-   clique passar para a área de trabalho, exceto sobre eles.
+   clique passar para a área de trabalho, exceto sobre eles. Áreas que aceitam arquivos soltos levam
+   `data-dropzone`.
 3. **Widget novo = pasta nova** em `src/widgets/<id>/` com `manifest.ts` (exporta `manifest`: nome, ícone,
    limites de tamanho, modelos, schema zod e padrões — sem React, o processo principal também lê) e
    `index.tsx` (exporta `definition` = manifesto + `Card` + `ConfigPanel`). O registry descobre sozinho
@@ -83,6 +84,9 @@ Antes de encerrar uma fase: também `npm run test:e2e`, `npm run dist` e o check
   JSON por linha no stdio (`{"id","method","params"}` → `{"id","result"}` ou `{"id","error"}`); cliente em
   `src/main/services/helper.ts`. Método novo = `Protocol.cs` + tipo no cliente. Sem rede.
   Leituras periódicas usam `LiveStateService` (principal) e `createLiveStore` (renderer).
+- Atalhos rápidos guardam o conteúdo de `.lnk`/`.url` em `shortcuts.json` (`copy`, base64);
+  `shortcut-cache/` só tem os arquivos que o Windows abre e pode ser apagada. Item novo entra por
+  `shortcuts:add` (o principal lê a cópia), não por `data:mutate`.
 - Backup (`.deskglass`): `src/main/services/backupFile.ts` (formato, validação e migração) e
   `backupService.ts` (fluxo). Domínio novo entra sozinho; domínio desconhecido ou versão mais nova é
   recusado. `--user-data-dir` aponta para outra pasta de dados e não mexe no início com o Windows.

@@ -45,6 +45,10 @@
   cursor: move;
 }
 
+.dg-card.is-editing.is-receiving .dg-card__content {
+  -webkit-app-region: no-drag;
+}
+
 .dg-nodrag {
   -webkit-app-region: no-drag;
 }

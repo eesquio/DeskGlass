@@ -5,29 +5,14 @@ import { Toggle } from '@ui/controls';
 import { mutateWidgetData, useWidgetData } from '@ui/data';
 import { pickPath } from '@ui/services';
 import type { ConfigPanelProps } from '../types';
-import { allowDrop, droppedTargets, type DroppedTarget } from './drop';
-import {
-  displayLabel,
-  normalizeUrl,
-  type Shortcut,
-  type ShortcutsContent,
-  MAX_SHORTCUTS,
-  addProblem,
-  applyShortcutsOp,
-  type AddProblem,
-} from './logic';
+import { addTargets, allowDrop, droppedTargets, type DroppedTarget } from './drop';
+import { displayLabel, normalizeUrl, type Shortcut, type ShortcutsContent } from './logic';
 import type { ShortcutsConfig } from './manifest';
 import { ShortcutIcon } from './ShortcutIcon';
 import '@ui/panelList.css';
 import './shortcuts.css';
 
 const DOMAIN = 'shortcuts';
-
-const PROBLEMS: Record<AddProblem, string> = {
-  duplicate: 'Este item já está na lista.',
-  invalid: 'Só entram arquivos, pastas, programas e links de sites.',
-  full: `A lista está cheia (${MAX_SHORTCUTS} atalhos).`,
-};
 
 function Row(props: { item: Shortcut; index: number; count: number; send(op: object): void }) {
   const { item, index, count, send } = props;
@@ -92,23 +77,8 @@ export function ShortcutsConfigPanel({
   const items = doc?.cards[cardId]?.items ?? [];
   const send = (op: object) => void mutateWidgetData(DOMAIN, { cardId, op });
   const [problem, setProblem] = useState<string | null>(null);
-  /** Adiciona o que der e diz o que ficou de fora. */
-  const addAll = (targets: DroppedTarget[], label?: string) => {
-    let content: ShortcutsContent = { items };
-    const problems: AddProblem[] = [];
-    for (const { kind, target } of targets) {
-      const found = addProblem(content, kind, target);
-      if (found) {
-        problems.push(found);
-        continue;
-      }
-      const op = { type: 'add' as const, kind, target, label };
-      content = applyShortcutsOp(content, op, { now: 0, newId: () => target });
-      send(op);
-    }
-    if (targets.length === 0) setProblem(PROBLEMS.invalid);
-    else setProblem([...new Set(problems)].map((p) => PROBLEMS[p]).join(' ') || null);
-  };
+  const addAll = async (targets: DroppedTarget[], label?: string) =>
+    setProblem(await addTargets(cardId, targets, label));
 
   const [url, setUrl] = useState('');
   const [siteName, setSiteName] = useState('');
@@ -116,13 +86,13 @@ export function ShortcutsConfigPanel({
 
   const pick = async (kind: 'file' | 'folder') => {
     const path = await pickPath(kind);
-    if (path) addAll([{ kind: 'path', target: path }]);
+    if (path) void addAll([{ kind: 'path', target: path }]);
   };
   const [dragOver, setDragOver] = useState(false);
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragOver(false);
-    addAll(droppedTargets(e));
+    void addAll(droppedTargets(e));
   };
 
   return (
@@ -182,7 +152,7 @@ export function ShortcutsConfigPanel({
         onSubmit={(e) => {
           e.preventDefault();
           if (!validUrl) return;
-          addAll([{ kind: 'url', target: validUrl }], siteName);
+          void addAll([{ kind: 'url', target: validUrl }], siteName);
           setUrl('');
           setSiteName('');
         }}

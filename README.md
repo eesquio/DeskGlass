@@ -4,7 +4,7 @@ Widgets em cards de vidro na área de trabalho do Windows 11. Os cards ficam atr
 continuam visíveis com Win+D, guardam posição e tamanho por monitor e não atrapalham o clique
 nos ícones da área de trabalho.
 
-Versão atual: **0.6.0**. Veja o [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.7.0**. Veja o [CHANGELOG](CHANGELOG.md).
 
 ## O que já funciona
 
@@ -36,8 +36,9 @@ Versão atual: **0.6.0**. Veja o [CHANGELOG](CHANGELOG.md).
   gerenciadores de senha marcam como privadas são ignoradas, mas uma senha copiada de um texto
   comum fica guardada: o card e as configurações avisam. Nada vai para a nuvem.
 - **Atalhos rápidos**: botões para abrir pastas, arquivos, programas e sites, com os ícones do
-  Windows, em grade, lista ou barra. Adicione pelas configurações do card, escolhendo no diálogo
-  do Windows ou arrastando do Explorer ou do navegador para a lista.
+  Windows, em grade, lista ou barra. Arraste um ou vários itens da área de trabalho, do Explorer ou
+  do navegador e solte direto no card. Os ícones acompanham o tamanho do card e, na barra, crescem
+  sob o ponteiro. O card guarda uma cópia dos atalhos: você pode apagar os da área de trabalho.
 - **Disco e rede**: espaço usado e livre de cada unidade (aviso acima de 90%) e velocidade de
   download e upload em tempo real, com gráfico do último minuto; em Mbps ou MB/s.
 - **Volume por aplicativo**: volume e mudo de cada programa, volume geral e escolha da saída de
@@ -62,7 +63,7 @@ Versão atual: **0.6.0**. Veja o [CHANGELOG](CHANGELOG.md).
 
 ## Instalação
 
-Baixe o `DeskGlass-Setup-0.6.0.exe` em
+Baixe o `DeskGlass-Setup-0.7.0.exe` em
 [Releases](https://github.com/eesquio/DeskGlass/releases/latest) e execute. A instalação é por usuário (não pede administrador) e cria um
 atalho no menu Iniciar. O instalador ainda não é assinado digitalmente; o Windows SmartScreen pode
 pedir confirmação ("Mais informações" → "Executar assim mesmo").
@@ -75,7 +76,8 @@ Para desinstalar: Configurações do Windows → Aplicativos → DeskGlass. Seus
   `backups\` e a pasta `data\`, um arquivo por assunto: `notes.json`, `tasks.json`,
   `shopping.json`, `reminders.json`, `countdown.json`, `timer.json`, `agenda.json`,
   `clipboard.json` (histórico da área de transferência), `shortcuts.json` e `weather-cache.json`
-  (último clima de cada cidade, para abrir sem internet).
+  (último clima de cada cidade, para abrir sem internet). A pasta `shortcut-cache\` é só um
+  apoio dos atalhos, refeita quando falta.
 - Remover um card pede confirmação e diz o que será apagado junto ("3 notas", "5 tarefas").
   Lembretes e compromissos são do app todo: remover o card não os apaga. O histórico da área de
   transferência é apagado quando você remove o último card de histórico (o diálogo avisa).

@@ -22,6 +22,25 @@ describe.skipIf(!existsSync(executable))('helper nativo real', () => {
     }
   });
 
+  it('lê o ícone grande de um programa; caminho inexistente dá not-found', async () => {
+    const client = new HelperClient({ executable });
+    try {
+      const path = 'C:\\Windows\\System32\\notepad.exe';
+      const icon = await client.request<{ size: number; data: string }>('icon.get', 10_000, {
+        path,
+        size: 192,
+      });
+      const pixels = Buffer.from(icon.data, 'base64');
+      expect([icon.size, pixels.length]).toEqual([192, 192 * 192 * 4]);
+      expect(pixels.some((v) => v !== 0)).toBe(true);
+      await expect(
+        client.request('icon.get', 10_000, { path: 'C:\\nao\\existe.lnk', size: 192 }),
+      ).rejects.toMatchObject({ code: 'not-found' });
+    } finally {
+      client.dispose();
+    }
+  });
+
   it('lê áudio e rádios e recusa alvos que não existem (sem mudar nada no PC)', async () => {
     const client = new HelperClient({ executable });
     try {

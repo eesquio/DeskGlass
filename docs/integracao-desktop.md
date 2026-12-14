@@ -164,6 +164,21 @@ Com um processo por card seriam ~10 processos de renderização a mais (~40–60
   `[data-interactive]`, o card continua aceitando o mouse; ao soltar, decide pelo que está sob o
   ponteiro.
 
+## Soltar arquivos num card (0.7.0)
+
+- Fora do modo de edição o card é transparente ao mouse (`WS_EX_TRANSPARENT`) e o Windows nem o
+  considera destino de um arraste. O movimento repassado pelo Electron não diz se há botão
+  pressionado; a página avisa que o ponteiro está numa `[data-dropzone]` (`card:drop-probe`) e o
+  principal confere com `GetAsyncKeyState`. Com botão pressionado, o card aceita o mouse até 300 ms
+  depois de soltar.
+- No modo de edição a superfície é região de arraste da janela, que recusa o que é solto. O principal
+  lê o mouse a cada 100 ms (um timer, só nesse modo) e, se o botão foi pressionado fora dos cards,
+  desliga a região enquanto o arraste estiver sobre o card (`incomingDrag.ts`).
+- O mesmo timer solta o card se o ponteiro saiu sem a página ser avisada.
+- O efeito é sempre "vínculo": o arquivo original nunca é movido.
+- Ícones: `icon.get` no helper (`IShellItemImageFactory`, 192 px). Quem só tem ícone pequeno volta
+  numa moldura; o helper percebe e devolve o de 48 px.
+
 ## Resultados dos testes
 
 Ver `docs/testes-manuais.md`. O script `scripts/checar-desktop.ps1` automatiza parte das verificações

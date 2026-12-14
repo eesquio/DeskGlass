@@ -4,6 +4,26 @@ Todas as mudanças relevantes do DeskGlass. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.0] - 2026-12-13
+
+Atalhos rápidos mais diretos.
+
+### Adicionado
+
+- Soltar atalhos, arquivos, pastas e links direto no card de Atalhos rápidos, um ou vários de uma
+  vez, dentro ou fora do modo de edição. O card se destaca enquanto o item está sobre ele e avisa
+  quando algo não entra.
+- Cópia própria dos atalhos (`.lnk`, `.url`, `.appref-ms`): continuam funcionando se o original for
+  apagado da área de trabalho, e vão junto no backup. Os atalhos que já estavam nos cards ganham a
+  cópia ao abrir esta versão, se o original ainda existir.
+- Na barra, o ícone sob o ponteiro cresce e sobe, e os vizinhos acompanham.
+
+### Alterado
+
+- Na barra e na grade, os ícones acompanham o tamanho do card.
+- Ícones em alta resolução e sem a seta de atalho.
+- `data/shortcuts.json` passa ao formato 2. A 0.6.0 abre esse arquivo só para leitura.
+
 ## [0.6.0] - 2026-12-13
 
 Fase 6: backup e restauração, polimento e testes de ponta a ponta.

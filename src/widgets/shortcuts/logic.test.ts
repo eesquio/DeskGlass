@@ -3,11 +3,13 @@ import {
   MAX_SHORTCUTS,
   addProblem,
   applyShortcutsOp,
+  copyableExtension,
   describeShortcuts,
   displayLabel,
   emptyShortcuts,
   isAbsolutePath,
   normalizeUrl,
+  shortcutsOpSchema,
   type ShortcutsContent,
   type ShortcutsOp,
 } from './logic';
@@ -132,5 +134,45 @@ describe('addProblem', () => {
       })),
     };
     expect(addProblem(full, 'path', 'C:\\nova')).toBe('full');
+  });
+});
+
+describe('cópia própria do atalho', () => {
+  const copy = { ext: '.lnk' as const, data: 'AAAA' };
+  const lnk = 'C:\\Users\\Ana\\Desktop\\Jogo.lnk';
+
+  it('entra junto com o item e aparece com o nome do original', () => {
+    const { items } = run([{ type: 'add', kind: 'path', target: lnk, copy }]);
+    expect(items[0]).toMatchObject({ target: lnk, copy });
+    expect(displayLabel(items[0]!)).toBe('Jogo');
+  });
+
+  it('attach completa um item antigo, uma vez só', () => {
+    const before = run([{ type: 'add', kind: 'path', target: lnk }]);
+    const id = before.items[0]!.id;
+    const ctx = { now: 0, newId: () => 'x' };
+    const after = applyShortcutsOp(before, { type: 'attach', id, copy }, ctx);
+    expect(after.items[0]!.copy).toEqual(copy);
+    const again = { ext: '.lnk' as const, data: 'BBBB' };
+    expect(applyShortcutsOp(after, { type: 'attach', id, copy: again }, ctx)).toBe(after);
+  });
+
+  it('só atalhos têm cópia; arquivos comuns não', () => {
+    expect(copyableExtension(lnk)).toBe('.lnk');
+    expect(copyableExtension('C:\\x\\Steam.URL')).toBe('.url');
+    expect(copyableExtension('C:\\x\\foto.png')).toBeNull();
+    expect(copyableExtension('C:\\pasta.lnk\\a')).toBeNull();
+  });
+
+  it('a cópia inválida ou grande demais é recusada pelo formato', () => {
+    const add = { type: 'add', kind: 'path', target: lnk };
+    expect(shortcutsOpSchema.safeParse({ ...add, copy }).success).toBe(true);
+    for (const bad of [
+      { ext: '.exe', data: 'AAAA' },
+      { ext: '.lnk', data: '../../x' },
+      { ext: '.lnk', data: 'A'.repeat(100_000) },
+    ]) {
+      expect(shortcutsOpSchema.safeParse({ ...add, copy: bad }).success).toBe(false);
+    }
   });
 });
